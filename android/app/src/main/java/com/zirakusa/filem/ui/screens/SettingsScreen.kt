@@ -1,12 +1,10 @@
 package com.zirakusa.filem.ui.screens
 
-import com.zirakusa.filem.IconCard
-
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
+import androidx.compose.foundation.layout.*
+import com.zirakusa.filem.IconCard
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -14,17 +12,39 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.zirakusa.filem.BuildConfig
 import com.zirakusa.filem.R
 import com.zirakusa.filem.mcp.McpMode
 import com.zirakusa.filem.mcp.RelayLink
 import com.zirakusa.filem.ui.FilesState
-import com.zirakusa.filem.ui.Screen
 import com.zirakusa.filem.ui.theme.FilemColors
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import com.zirakusa.familia.ui.FamiliaPage
+import com.zirakusa.familia.ui.FamiliaPageScreen
+import com.zirakusa.familia.ui.FamiliaSettingsRows
+import com.zirakusa.familia.ui.FamiliaMcp
+import com.zirakusa.familia.ui.LookPage
+import com.zirakusa.familia.ui.AccentChoices
 
-/** «Configuración»: hidden files and Modo MCP. */
+/**
+ * Ajustes: hidden files, then the family's settings from Stone (module `familia`): Temas y personalización (Filem's
+ * green or «Mío», letter size, icon), Pantalla inmersiva, Idioma, Modo MCP (opens Arka), Opiniones y sugerencias and
+ * Sobre Filem.
+ */
 @Composable fun SettingsScreen(state: FilesState, openArka: () -> Unit) {
-    Column(Modifier.fillMaxSize().background(FilemColors.Background)) {
+    var page by rememberSaveable { mutableStateOf<FamiliaPage?>(null) }
+    page?.let { shown ->
+        FamiliaPageScreen(shown, { page = it }) {
+            LookPage(theme = null, accent = { AccentChoices(listOf(FilemColors.Green), listOf(stringResource(R.string.accent_green)), 0) {} },
+                icon = { IconCard(FilemColors.Card, FilemColors.Text, FilemColors.Muted, FilemColors.Accent) }, onReset = {})
+        }
+        return
+    }
+    Column(Modifier.fillMaxSize().background(FilemColors.Background).verticalScroll(rememberScrollState())) {
         TopBar(stringResource(R.string.settings), { state.back() }, stringResource(R.string.back))
         Card {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -35,18 +55,13 @@ import com.zirakusa.filem.ui.theme.FilemColors
                 Switch(state.showHidden, state::setHidden)
             }
         }
-        Card(Modifier.clickable(onClick = openArka)) {
-            Text(stringResource(R.string.mcp_title), fontSize = 18.sp, color = FilemColors.Text)
-            Text(stringResource(R.string.mcp_settings_hint), color = FilemColors.Muted)
-            Text(stringResource(when {
-                !McpMode.remote -> R.string.mcp_status_off
-                McpMode.state == RelayLink.State.ONLINE -> R.string.mcp_online
-                McpMode.state == RelayLink.State.CONNECTING -> R.string.mcp_connecting
-                else -> R.string.mcp_offline
-            }), color = FilemColors.Accent)
-        }
-        IconCard(FilemColors.Card, FilemColors.Text, FilemColors.Muted, FilemColors.Accent)
-        Text(stringResource(R.string.version, BuildConfig.VERSION_NAME), Modifier.padding(24.dp), color = FilemColors.Muted)
+        val mcp = stringResource(when {
+            !McpMode.remote -> R.string.mcp_status_off
+            McpMode.state == RelayLink.State.ONLINE -> R.string.mcp_online
+            McpMode.state == RelayLink.State.CONNECTING -> R.string.mcp_connecting
+            else -> R.string.mcp_offline
+        })
+        Column(Modifier.padding(16.dp)) { FamiliaSettingsRows({ page = it }, FamiliaMcp(McpMode.remote, mcp, openArka)) }
     }
 }
 

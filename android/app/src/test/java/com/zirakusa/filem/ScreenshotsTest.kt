@@ -161,6 +161,20 @@ class ScreenshotsTest {
         assertEquals(listOf("Stone Video"), picked); assertTrue(others)
     }
 
+    /** Ajustes: hidden files, then Stone's settings shared by the family (module familia). */
+    @Test fun settingsShareTheFamilysPages() {
+        val state = state()
+        compose.setContent { FilemTheme { FilemApp(state, actions) {} } }
+        compose.runOnIdle { state.go(com.zirakusa.filem.ui.Screen.Settings) }
+        listOf("Temas y personalización", "Pantalla inmersiva", "Idioma", "Modo MCP", "Opiniones y sugerencias", "Sobre Filem").forEach {
+            compose.onNodeWithText(it).performScrollTo().assertExists()
+        }
+        compose.onRoot().captureRoboImage("build/screenshots/filem-settings.png")
+        compose.onNodeWithText("Temas y personalización").performScrollTo().performClick()
+        compose.onNodeWithText("Restablecer personalización").performScrollTo().assertExists()
+        compose.onRoot().captureRoboImage("build/screenshots/filem-settings-look.png")
+    }
+
     @Test fun permissionScreen() {
         compose.setContent { FilemTheme { PermissionScreen {} } }
         compose.onNodeWithText("Dar acceso").assertExists()

@@ -82,18 +82,15 @@
     <string name="forever_text">No se podrá recuperar.</string>
     <string name="show_hidden">Mostrar archivos ocultos</string>
     <string name="show_hidden_hint">Los que empiezan por un punto.</string>
-    <string name="version">Filem %1$s</string>
     <string name="no_app">Ninguna app puede abrir este archivo.</string>
     <string name="share_folders">Las carpetas no se pueden compartir; elige archivos.</string>
     <string name="permission_title">Permite el acceso a tus archivos</string>
     <string name="permission_text">Filem es un administrador de archivos: necesita «Acceso a todos los archivos» para ver y ordenar tus carpetas. Nada sale del teléfono.</string>
     <string name="permission_button">Dar acceso</string>
-    <string name="mcp_settings_hint">Lo controla Arka: activarlo, permitirlo en local y crear tokens.</string>
     <string name="mcp_status_off">Apagado</string>
     <string name="mcp_connecting">Conectando…</string>
     <string name="mcp_offline">Sin conexión</string>
     <string name="mcp_online">Conectado a internet</string>
-    <string name="mcp_title">Modo MCP</string>
     <string name="hub_link_permission">Vincular con Gateway Hub</string>
     <plurals name="copying"><item quantity="one">Copiando %1$d elemento</item><item quantity="many">Copiando %1$d elementos</item><item quantity="other">Copiando %1$d elementos</item></plurals>
     <plurals name="moving"><item quantity="one">Moviendo %1$d elemento</item><item quantity="many">Moviendo %1$d elementos</item><item quantity="other">Moviendo %1$d elementos</item></plurals>
@@ -114,4 +111,6 @@
     <string name="icon_soft">Suave</string>
     <string name="icon_hint">Cambia el icono de la pantalla de inicio. Algunos lanzadores tardan unos segundos en mostrarlo.</string>
     <string name="mcp_no_arka">Instala Arka para activar el Modo MCP.</string>
+    <string name="privacy_text">Filem guarda la papelera y los ajustes solo en este teléfono. Tus archivos no salen de él salvo por el Modo MCP, si lo activas en Arka; internet es solo para eso.</string>
+    <string name="accent_green">Verde</string>
 </resources>

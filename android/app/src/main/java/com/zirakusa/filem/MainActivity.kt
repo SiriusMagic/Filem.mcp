@@ -45,9 +45,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import android.content.Context
+import com.zirakusa.familia.Languages
 
 /** Asks for «Acceso a todos los archivos», then shows Filem; opens and shares files with other apps; starts Modo MCP. */
 open class MainActivity : ComponentActivity(), Actions {
+    /** Ajustes › Idioma (family module, as in Stone). */
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(Languages.wrap(newBase))
+
     /** «Elegir archivo» for another app (see [PickActivity]): the type asked for, or null when Filem is just open. */
     protected open val pickType: String? = null
     private var granted by mutableStateOf(false)

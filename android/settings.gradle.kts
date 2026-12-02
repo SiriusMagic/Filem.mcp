@@ -5,3 +5,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "Filem"
 include(":app")
+include(":familia")
