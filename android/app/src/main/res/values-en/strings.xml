@@ -20,6 +20,7 @@
     <string name="cat_zips">Zips</string>
     <string name="cat_received">Received</string>
     <string name="yesterday">Yesterday</string>
+    <string name="reload">Reload</string>
     <string name="filter">Filter</string>
     <string name="expand">Show</string>
     <string name="collapse">Hide</string>

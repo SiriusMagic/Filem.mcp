@@ -131,6 +131,11 @@ class ScreenshotsTest {
         compose.onNodeWithTag("recent").performScrollToNode(hasText("8 elementos · Se muestran solo los archivos añadidos en los últimos 30 días"))
         compose.onNodeWithTag("recent").performScrollToIndex(0)
         compose.onRoot().captureRoboImage("build/screenshots/filem-recent.png")
+        // «Recargar»: a file saved meanwhile by another app shows up.
+        File(state.store.root, "Download/nuevo.pdf").writeText("pdf")
+        compose.onNodeWithText("nuevo.pdf").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Recargar").performClick()
+        compose.onNodeWithText("nuevo.pdf").assertExists()
         compose.onNodeWithText("Navegador").performClick()
         compose.onNodeWithText("Archivos locales").assertExists()
     }

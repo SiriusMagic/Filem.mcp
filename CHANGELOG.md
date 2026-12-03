@@ -1,3 +1,8 @@
+# Sin publicar
+
+- **Nuevo: «Recargar» en Reciente** (junto a Filtrar): vuelve a leer los archivos de los últimos 30 días, así aparece
+  al momento uno que otra app acaba de guardar.
+
 # Filem 0.8.0
 
 - **Ajustes de Stone, compartidos por toda la familia** (módulo `familia`, el mismo código en todas las apps): Ajustes

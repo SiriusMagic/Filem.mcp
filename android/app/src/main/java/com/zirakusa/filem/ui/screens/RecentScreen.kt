@@ -12,6 +12,7 @@ import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -43,7 +44,13 @@ private val groupNames = mapOf(RecentGroup.TODAY to R.string.today, RecentGroup.
     val count = groups.values.sumOf { it.size }
     LazyColumn(Modifier.fillMaxSize().background(FilemColors.Background).statusBarsPadding().testTag("recent"),
         contentPadding = PaddingValues(bottom = 16.dp)) {
-        item { BigTitle(stringResource(R.string.tab_recent)) { FilterMenu(state) } }
+        item {
+            BigTitle(stringResource(R.string.tab_recent)) {
+                // «Recargar»: reads the last 30 days again (a file just saved by another app shows up).
+                RoundButton(Icons.Outlined.Refresh, stringResource(R.string.reload)) { state.refresh() }
+                FilterMenu(state)
+            }
+        }
         if (state.loading && count == 0) item { LinearProgressIndicator(Modifier.fillMaxWidth().padding(16.dp), color = FilemColors.Accent) }
         groups.forEach { (group, files) ->
             val open = group in state.expanded
