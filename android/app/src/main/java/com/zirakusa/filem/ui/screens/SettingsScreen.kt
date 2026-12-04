@@ -1,6 +1,7 @@
 package com.zirakusa.filem.ui.screens
 
 import androidx.compose.material3.*
+import com.zirakusa.familia.hub.HubIpc
 import androidx.compose.foundation.layout.*
 import com.zirakusa.filem.IconCard
 import androidx.compose.foundation.background
@@ -13,8 +14,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zirakusa.filem.R
-import com.zirakusa.filem.mcp.McpMode
-import com.zirakusa.filem.mcp.RelayLink
 import com.zirakusa.filem.ui.FilesState
 import com.zirakusa.filem.ui.theme.FilemColors
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -55,13 +54,8 @@ import com.zirakusa.familia.ui.AccentChoices
                 Switch(state.showHidden, state::setHidden)
             }
         }
-        val mcp = stringResource(when {
-            !McpMode.remote -> R.string.mcp_status_off
-            McpMode.state == RelayLink.State.ONLINE -> R.string.mcp_online
-            McpMode.state == RelayLink.State.CONNECTING -> R.string.mcp_connecting
-            else -> R.string.mcp_offline
-        })
-        Column(Modifier.padding(16.dp)) { FamiliaSettingsRows({ page = it }, FamiliaMcp(McpMode.remote, mcp, openArka)) }
+        val mcp = stringResource(if (HubIpc.enabled) com.zirakusa.familia.R.string.familia_hub_status_on else R.string.mcp_status_off)
+        Column(Modifier.padding(16.dp)) { FamiliaSettingsRows({ page = it }, FamiliaMcp(HubIpc.enabled, mcp, ipc = true) { page = FamiliaPage.HUB }) }
     }
 }
 

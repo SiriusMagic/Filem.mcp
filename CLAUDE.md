@@ -7,7 +7,7 @@
   y anótalo en `CHANGELOG.md`.
 - Seguridad de rutas: todo pasa por `FileStore.file()` / `FileRules.cleanPath()`. Nada fuera del almacenamiento ni dentro
   de `.filem/` (papelera). Borrar siempre va a la papelera; nada se elimina para siempre sin que el usuario lo pida.
-- Privacidad: los archivos no salen del teléfono salvo por el Modo MCP que el usuario active; internet es solo para eso.
+- Privacidad: los archivos no salen del teléfono salvo a Arka por IPC firmado (`familia` › hub, `FAMILIA.md` §3) con el interruptor que la persona enciende; sin permiso de internet.
 - Cada herramienta MCP nueva lleva su prueba en `McpTest`: lista de herramientas, llamada correcta, argumentos malos y
   «no encontrado».
 - Prohibido: `eval`, motores de scripts, SQL concatenado.

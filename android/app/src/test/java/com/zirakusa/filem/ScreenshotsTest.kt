@@ -171,7 +171,7 @@ class ScreenshotsTest {
         val state = state()
         compose.setContent { FilemTheme { FilemApp(state, actions) {} } }
         compose.runOnIdle { state.go(com.zirakusa.filem.ui.Screen.Settings) }
-        listOf("Temas y personalización", "Pantalla inmersiva", "Idioma", "Modo MCP", "Opiniones y sugerencias", "Sobre Filem").forEach {
+        listOf("Temas y personalización", "Pantalla inmersiva", "Idioma", "Conexión IPC con Gateway Hub", "Opiniones y sugerencias", "Sobre Filem").forEach {
             compose.onNodeWithText(it).performScrollTo().assertExists()
         }
         compose.onRoot().captureRoboImage("build/screenshots/filem-settings.png")
