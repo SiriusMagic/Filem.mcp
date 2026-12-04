@@ -12,11 +12,8 @@ android {
         applicationId = "com.zirakusa.filem"
         minSdk = 26
         targetSdk = 36
-        versionCode = 10
-        versionName = "0.9.0"
-        // Modo MCP: the same public relay as Stone, Luma, Calculadora and Notas (one device id per app). Empty = no MCP.
-        val relayUrl = (project.findProperty("filemRelayUrl") as String?).orEmpty().trimEnd('/')
-        buildConfigField("String", "RELAY_URL", "\"$relayUrl\"")
+        versionCode = 11
+        versionName = "0.10.0"
     }
     buildFeatures { compose = true; buildConfig = true }
     buildTypes {
@@ -51,8 +48,6 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
     // Thumbnails of photos and videos (same image library as Luma and Notas).
     implementation("io.coil-kt:coil-compose:2.7.0")
-    // Modo MCP: WebSocket to the relay (same library and version as Stone, Luma, Calculadora and Notas).
-    implementation("com.squareup.okhttp3:okhttp:5.3.2")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.18")
     testImplementation("androidx.compose.ui:ui-test-junit4")

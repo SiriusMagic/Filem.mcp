@@ -1,7 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
-    <!-- Files never leave the phone. Internet is only for Modo MCP (off by default), through the relay. -->
-    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
     <!-- A file manager needs every folder of the internal storage: «Acceso a todos los archivos» (Android 11+),
          the classic storage permissions before. -->
