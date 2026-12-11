@@ -1,3 +1,8 @@
+# Filem 0.11.0
+
+- **Recargar con barra de carga:** al tocar «Recargar» en Reciente aparece una barra que avisa que se está cargando,
+  también cuando ya hay archivos en la lista, y desaparece al terminar.
+
 # Filem 0.10.0: conexión IPC con Gateway Hub
 
 - **Sin Modo MCP, relay ni tokens:** las herramientas de Filem solo llegan a **Arka (Gateway Hub)** por IPC nativo de
