@@ -51,7 +51,8 @@ private val groupNames = mapOf(RecentGroup.TODAY to R.string.today, RecentGroup.
                 FilterMenu(state)
             }
         }
-        if (state.loading && count == 0) item { LinearProgressIndicator(Modifier.fillMaxWidth().padding(16.dp), color = FilemColors.Accent) }
+        // Shown on every load, also when files are already listed, so «Recargar» visibly starts and finishes.
+        if (state.loading) item { LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), color = FilemColors.Accent) }
         groups.forEach { (group, files) ->
             val open = group in state.expanded
             item(key = group.name) {
