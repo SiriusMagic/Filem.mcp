@@ -104,6 +104,12 @@ class ScreenshotsTest {
         compose.onNodeWithText("build.txt").performTouchInput { longClick() }
         compose.onNodeWithText("1 seleccionado").assertExists()
         compose.onRoot().captureRoboImage("build/screenshots/filem-selection.png")
+        compose.onNodeWithText("build.txt").performClick()                     // a tap while selecting drops it
+        compose.onNodeWithContentDescription("Ver en lista").performClick()
+        compose.onNodeWithTag("list").assertExists()
+        compose.onNodeWithText("build.txt").performTouchInput { longClick() }
+        compose.onNodeWithText("1 seleccionado").assertExists()
+        compose.onRoot().captureRoboImage("build/screenshots/filem-selection-list.png")
     }
 
     @Test fun categoriesOpenTheirLists() {

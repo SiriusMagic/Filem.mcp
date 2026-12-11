@@ -10,7 +10,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.InsertDriveFile
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
@@ -60,10 +59,14 @@ fun friendlyDate(ms: Long, now: Long = System.currentTimeMillis()): String {
     return SimpleDateFormat(if (year == thisYear) "d MMM" else "d MMM yyyy", Locale.getDefault()).format(Date(ms)).replace(".", "")
 }
 
-/** Folder, photo thumbnail, the app's own icon (APK) or the category icon, on a rounded tile. */
-@Composable fun FileIcon(item: FileItem, root: File, size: Dp, modifier: Modifier = Modifier, apk: ApkInfo? = rememberApkInfo(item, root)) {
+/**
+ * Folder, photo thumbnail, the app's own icon (APK) or the category icon, on a rounded tile. While selecting ([checked]
+ * not null) its top-right corner hugs the check.
+ */
+@Composable fun FileIcon(item: FileItem, root: File, size: Dp, modifier: Modifier = Modifier, checked: Boolean? = null,
+    apk: ApkInfo? = rememberApkInfo(item, root)) {
     val icon = apk?.icon
-    Box(modifier.size(size).clip(RoundedCornerShape(size / 4)).background(FilemColors.Tile), contentAlignment = Alignment.Center) {
+    HugIcon(checked, size, size / 4, modifier) {
         if (item.category == Category.IMAGES) AsyncImage(File(root, item.path), null,
             Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         else if (icon != null) Image(icon, null, Modifier.size(size * 0.74f))
@@ -79,7 +82,7 @@ fun friendlyDate(ms: Long, now: Long = System.currentTimeMillis()): String {
         .background(if (selected) FilemColors.Chip else FilemColors.Background).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically) {
         val apk = rememberApkInfo(item, root)
-        Box { FileIcon(item, root, 64.dp, apk = apk); if (selected) Check(Modifier.align(Alignment.BottomEnd)) }
+        FileIcon(item, root, 64.dp, checked = if (selecting) selected else null, apk = apk)
         Column(Modifier.weight(1f).padding(start = 18.dp)) {
             Text(item.name, fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, color = FilemColors.Text)
             Text(listOfNotNull(apk?.title, subtitle(item)).joinToString(" • "), fontSize = 14.sp, color = FilemColors.Muted,
@@ -92,19 +95,17 @@ fun friendlyDate(ms: Long, now: Long = System.currentTimeMillis()): String {
 fun subtitle(item: FileItem) = if (item.isDir) friendlyDate(item.modified) else "${FileRules.size(item.size)} • ${friendlyDate(item.modified)}"
 
 @OptIn(ExperimentalFoundationApi::class)
-@Composable fun FileTile(item: FileItem, root: File, selected: Boolean, onClick: () -> Unit, onLongClick: () -> Unit) {
+@Composable fun FileTile(item: FileItem, root: File, selected: Boolean, selecting: Boolean, onClick: () -> Unit,
+    onLongClick: () -> Unit) {
     Column(Modifier.padding(3.dp).clip(RoundedCornerShape(18.dp)).background(if (selected) FilemColors.Chip else FilemColors.Card)
         .combinedClickable(onClick = onClick, onLongClick = onLongClick).padding(bottom = 14.dp)) {
         Box(Modifier.fillMaxWidth().height(96.dp), contentAlignment = Alignment.Center) {
-            FileIcon(item, root, 64.dp)
-            if (selected) Check(Modifier.align(Alignment.TopEnd).padding(8.dp))
+            FileIcon(item, root, 64.dp, checked = if (selecting) selected else null)
         }
         Text(item.name, Modifier.padding(horizontal = 14.dp), fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
             color = FilemColors.Text)
     }
 }
-
-@Composable private fun Check(modifier: Modifier) = Icon(Icons.Filled.CheckCircle, null, modifier.size(22.dp), tint = FilemColors.Accent)
 
 /** Round title bar of the inner screens: back, title, then [actions]. */
 @Composable fun TopBar(title: String, back: () -> Unit, backLabel: String, actions: @Composable RowScope.() -> Unit = {}) {

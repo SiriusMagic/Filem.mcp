@@ -35,7 +35,7 @@ import com.zirakusa.filem.ui.theme.FilemColors
         contentPadding = PaddingValues(start = 6.dp, end = 6.dp, bottom = 96.dp)) {
         item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) { header() }
         items(state.items, key = { it.path }) { item ->
-            FileTile(item, state.store.root, item.path in state.selection, { click(item) }, { state.toggle(item) })
+            FileTile(item, state.store.root, item.path in state.selection, selecting, { click(item) }, { state.toggle(item) })
         }
     } else LazyColumn(modifier.fillMaxSize().testTag("list"), contentPadding = PaddingValues(bottom = 96.dp)) {
         item { header() }

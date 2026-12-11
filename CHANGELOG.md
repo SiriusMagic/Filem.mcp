@@ -1,3 +1,10 @@
+# Filem 0.11.1
+
+- **Seleccionar se ve más claro:** al seleccionar, cada icono muestra un círculo arriba a la derecha; al marcarlo, la
+  esquina del icono se curva alrededor del check con un borde del color de acento (con una animación corta). Igual en
+  lista y en cuadrícula.
+- Sin herramienta MCP ni intención en Arka: es solo dibujo, no cambia qué se puede hacer.
+
 # Filem 0.11.0
 
 - **Recargar con barra de carga:** al tocar «Recargar» en Reciente aparece una barra que avisa que se está cargando,
