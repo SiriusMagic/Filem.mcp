@@ -1,3 +1,9 @@
+# Filem 0.11.2
+
+- **Barra de carga nueva** al abrir una carpeta y en Recientes: segmentos que se van fijando con un pulso por delante;
+  se llena despacio y no pasa del 90 % hasta que termina de cargar.
+- Sin herramienta MCP nueva: es solo dibujo.
+
 # Filem 0.11.1
 
 - **Seleccionar se ve más claro:** al seleccionar, cada icono muestra un círculo arriba a la derecha; al marcarlo, la

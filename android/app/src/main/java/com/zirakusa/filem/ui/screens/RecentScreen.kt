@@ -1,6 +1,7 @@
 package com.zirakusa.filem.ui.screens
 
 import androidx.compose.foundation.background
+import com.zirakusa.filem.ui.components.SegmentBar
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -52,7 +53,7 @@ private val groupNames = mapOf(RecentGroup.TODAY to R.string.today, RecentGroup.
             }
         }
         // Shown on every load, also when files are already listed, so «Recargar» visibly starts and finishes.
-        if (state.loading) item { LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), color = FilemColors.Accent) }
+        if (state.loading) item { SegmentBar(null, Modifier.padding(horizontal = 16.dp, vertical = 8.dp), color = FilemColors.Accent, track = FilemColors.Track) }
         groups.forEach { (group, files) ->
             val open = group in state.expanded
             item(key = group.name) {

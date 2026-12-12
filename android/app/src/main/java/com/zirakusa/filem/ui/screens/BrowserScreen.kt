@@ -1,6 +1,7 @@
 package com.zirakusa.filem.ui.screens
 
 import androidx.compose.foundation.background
+import com.zirakusa.filem.ui.components.SegmentBar
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -40,7 +41,7 @@ import com.zirakusa.filem.ui.theme.FilemColors
                 }
                 Overflow(onSelectAll = state::selectAll, onSort = { sorting = true }, onNewFolder = { newFolder = true }.takeIf { path != null })
             }
-            if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth(), color = FilemColors.Accent)
+            if (state.loading) SegmentBar(null, Modifier.padding(horizontal = 16.dp, vertical = 4.dp), height = 4.dp, color = FilemColors.Accent, track = FilemColors.Track)
             Listing(state, actions, Modifier.weight(1f)) { if (path != null) Breadcrumb(path, storage) { state.go(Screen.Browse(it)) } }
             state.clip?.let { clip ->
                 Row(Modifier.fillMaxWidth().background(FilemColors.Bar).navigationBarsPadding().padding(12.dp),
