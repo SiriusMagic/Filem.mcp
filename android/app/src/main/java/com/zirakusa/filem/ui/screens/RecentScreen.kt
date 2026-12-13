@@ -12,6 +12,7 @@ import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.FilterList
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.*
@@ -35,6 +36,9 @@ import com.zirakusa.filem.ui.Actions
 import com.zirakusa.filem.ui.FilesState
 import com.zirakusa.filem.ui.Screen
 import com.zirakusa.filem.ui.theme.FilemColors
+import com.zirakusa.familia.ui.FamiliaEmptyState
+import com.zirakusa.familia.ui.FamiliaErrorState
+import com.zirakusa.familia.ui.FamiliaSkeletonList
 
 private val groupNames = mapOf(RecentGroup.TODAY to R.string.today, RecentGroup.YESTERDAY to R.string.yesterday,
     RecentGroup.LAST_7_DAYS to R.string.last_7_days, RecentGroup.LAST_30_DAYS to R.string.last_30_days)
@@ -54,6 +58,16 @@ private val groupNames = mapOf(RecentGroup.TODAY to R.string.today, RecentGroup.
         }
         // Shown on every load, also when files are already listed, so «Recargar» visibly starts and finishes.
         if (state.loading) item { SegmentBar(null, Modifier.padding(horizontal = 16.dp, vertical = 8.dp), color = FilemColors.Accent, track = FilemColors.Track) }
+        // Nothing to list yet: the silhouette while it loads, what failed (with a way out), or what will show up here.
+        if (count == 0) item {
+            when {
+                state.loadFailed -> FamiliaErrorState({ state.back() }, onRetry = state::refresh)
+                state.loading -> FamiliaSkeletonList(rows = 5, avatar = 56.dp)
+                state.recentFilter != null -> FamiliaEmptyState(Icons.Outlined.FilterList, stringResource(R.string.recent_none_filtered),
+                    stringResource(R.string.recent_none_text), actionLabel = stringResource(R.string.all_types), onAction = { state.filterRecent(null) })
+                else -> FamiliaEmptyState(Icons.Outlined.History, stringResource(R.string.recent_none), stringResource(R.string.recent_none_text))
+            }
+        }
         groups.forEach { (group, files) ->
             val open = group in state.expanded
             item(key = group.name) {
@@ -72,7 +86,7 @@ private val groupNames = mapOf(RecentGroup.TODAY to R.string.today, RecentGroup.
                 }
             }
         }
-        item {
+        if (count > 0) item {
             Text(pluralStringResource(R.plurals.recent_footer, count, count), Modifier.fillMaxWidth().padding(24.dp),
                 fontSize = 13.sp, color = FilemColors.Muted, textAlign = TextAlign.Center)
         }

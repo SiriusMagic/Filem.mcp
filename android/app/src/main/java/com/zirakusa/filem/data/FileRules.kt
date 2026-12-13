@@ -26,6 +26,16 @@ object FileRules {
     }
 
     /**
+     * Why [typed] can't name a new folder or a renamed item (trimmed first, as Filem saves it), or null if it can: one
+     * of [nameProblem]'s codes, or "TAKEN" when the folder already has it ([taken], Android's storage ignores case).
+     * [initial] is the item's own name (renaming to itself is not «taken»).
+     */
+    fun nameIssue(typed: String, initial: String = "", taken: Collection<String> = emptyList()): String? {
+        val name = typed.trim()
+        return nameProblem(name) ?: "TAKEN".takeIf { taken.any { it != initial && it.equals(name, ignoreCase = true) } }
+    }
+
+    /**
      * A relative path asked by the user or an AI, cleaned ("a//b/" → "a/b"), or null when it would leave the root
      * ("..", absolute tricks) or touch Filem's own folder.
      */

@@ -8,6 +8,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.InsertDriveFile
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -22,6 +23,8 @@ import com.zirakusa.filem.data.FileRules
 import com.zirakusa.filem.data.TrashEntry
 import com.zirakusa.filem.ui.FilesState
 import com.zirakusa.filem.ui.theme.FilemColors
+import com.zirakusa.familia.ui.FamiliaEmptyState
+import com.zirakusa.familia.ui.FamiliaSkeletonList
 
 /** «Papelera»: what Filem (or an AI) deleted, restorable for 30 days. */
 @Composable fun TrashScreen(state: FilesState) {
@@ -31,8 +34,12 @@ import com.zirakusa.filem.ui.theme.FilemColors
         TopBar(stringResource(R.string.trash), { state.back() }, stringResource(R.string.back)) {
             if (state.trash.isNotEmpty()) TextButton({ emptying = true }) { Text(stringResource(R.string.empty_trash), color = FilemColors.Accent) }
         }
-        Text(stringResource(R.string.trash_hint), Modifier.padding(20.dp), color = FilemColors.Muted)
-        LazyColumn(Modifier.weight(1f)) {
+        if (state.trash.isEmpty()) {
+            // Nothing deleted: say what the bin is for (its silhouette while it is still being read).
+            if (state.loading) FamiliaSkeletonList(Modifier.weight(1f), rows = 3, avatar = 0.dp)
+            else FamiliaEmptyState(Icons.Outlined.DeleteOutline, stringResource(R.string.trash_none), stringResource(R.string.trash_hint), Modifier.weight(1f))
+        } else Text(stringResource(R.string.trash_hint), Modifier.padding(20.dp), color = FilemColors.Muted)
+        if (state.trash.isNotEmpty()) LazyColumn(Modifier.weight(1f)) {
             items(state.trash, key = { it.id }) { entry ->
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(56.dp).clip(RoundedCornerShape(14.dp)).background(FilemColors.Tile), contentAlignment = Alignment.Center) {

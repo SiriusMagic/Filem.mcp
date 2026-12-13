@@ -111,4 +111,24 @@
     <string name="mcp_no_arka">Install Arka to turn MCP mode on.</string>
     <string name="privacy_text">Filem keeps the trash and settings only on this phone. Your files never leave it except through MCP mode, if you turn it on in Arka; the internet is only for that.</string>
     <string name="accent_green">Green</string>
+    <string name="empty_folder_text">Create a folder here or paste what you copied.</string>
+    <string name="empty_category">No %1$s on the phone</string>
+    <string name="empty_category_text">When you save or download files of this type, they will show up here.</string>
+    <string name="empty_favorites">No favorites yet</string>
+    <string name="empty_favorites_text">Tap ⋮ on a file or folder and choose “%1$s” to keep it at hand here.</string>
+    <string name="search_none">No files with these filters</string>
+    <string name="search_no_match">Nothing matches “%1$s”</string>
+    <string name="search_none_text">Try another word, or another type or date.</string>
+    <string name="search_clear_filters">Clear filters</string>
+    <string name="recent_none">Nothing recent</string>
+    <string name="recent_none_filtered">Nothing recent of this type</string>
+    <string name="recent_none_text">What you save, download or receive in the last 30 days will show up here.</string>
+    <string name="trash_none">The trash is empty</string>
+    <string name="load_failed_title">Couldn\'t open this folder</string>
+    <string name="load_failed_text">It may have been moved or deleted, or Filem may no longer have access.</string>
+    <string name="name_empty">Type a name.</string>
+    <string name="name_too_long">The name is too long (up to %1$d characters).</string>
+    <string name="name_reserved">“.” and “..” can\'t be used as a name.</string>
+    <string name="name_bad_character">The name can\'t have / or \\ or invisible characters.</string>
+    <string name="name_taken">Something with that name is already in this folder.</string>
 </resources>

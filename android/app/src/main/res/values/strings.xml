@@ -111,4 +111,24 @@
     <string name="mcp_no_arka">Instala Arka para activar el Modo MCP.</string>
     <string name="privacy_text">Filem guarda la papelera y los ajustes solo en este teléfono. Tus archivos no salen de él salvo por el Modo MCP, si lo activas en Arka; internet es solo para eso.</string>
     <string name="accent_green">Verde</string>
+    <string name="empty_folder_text">Crea una carpeta aquí o pega lo que copiaste.</string>
+    <string name="empty_category">No hay %1$s en el teléfono</string>
+    <string name="empty_category_text">Cuando guardes o descargues archivos de este tipo, aparecerán aquí.</string>
+    <string name="empty_favorites">Aún no tienes favoritos</string>
+    <string name="empty_favorites_text">Toca ⋮ en un archivo o carpeta y elige «%1$s» para tenerlo siempre a mano aquí.</string>
+    <string name="search_none">No hay archivos con estos filtros</string>
+    <string name="search_no_match">Nada coincide con «%1$s»</string>
+    <string name="search_none_text">Prueba con otra palabra, o con otro tipo o fecha.</string>
+    <string name="search_clear_filters">Quitar filtros</string>
+    <string name="recent_none">Nada reciente</string>
+    <string name="recent_none_filtered">Nada reciente de este tipo</string>
+    <string name="recent_none_text">Lo que guardes, descargues o recibas en los últimos 30 días aparecerá aquí.</string>
+    <string name="trash_none">La papelera está vacía</string>
+    <string name="load_failed_title">No se pudo abrir esta carpeta</string>
+    <string name="load_failed_text">Puede que se haya movido o borrado, o que Filem ya no tenga acceso.</string>
+    <string name="name_empty">Escribe un nombre.</string>
+    <string name="name_too_long">El nombre es demasiado largo (hasta %1$d letras).</string>
+    <string name="name_reserved">«.» y «..» no se pueden usar como nombre.</string>
+    <string name="name_bad_character">El nombre no puede llevar / ni \\ ni caracteres invisibles.</string>
+    <string name="name_taken">Ya hay algo con ese nombre en esta carpeta.</string>
 </resources>

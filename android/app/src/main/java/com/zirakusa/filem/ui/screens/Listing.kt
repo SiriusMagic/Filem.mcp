@@ -7,6 +7,8 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.FolderOff
+import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -19,18 +21,34 @@ import com.zirakusa.filem.data.FileItem
 import com.zirakusa.filem.ui.Actions
 import com.zirakusa.filem.ui.FilesState
 import com.zirakusa.filem.ui.theme.FilemColors
+import com.zirakusa.familia.ui.FamiliaEmptyState
+import com.zirakusa.familia.ui.FamiliaErrorState
+import com.zirakusa.familia.ui.FamiliaSkeletonGrid
+import com.zirakusa.familia.ui.FamiliaSkeletonList
 
-/** The files of a folder, a category or a search: list or grid, tap to open, long press to select, ⋮ for one item. */
-@Composable fun Listing(state: FilesState, actions: Actions, modifier: Modifier = Modifier, header: @Composable () -> Unit = {}) {
+/**
+ * The files of a folder, a category or a search: list or grid, tap to open, long press to select, ⋮ for one item. While
+ * the first files load, their silhouette; with none, [empty]; if they could not be read, what happened with Volver and
+ * Reintentar ([onRetry]).
+ */
+@Composable fun Listing(state: FilesState, actions: Actions, modifier: Modifier = Modifier,
+    empty: @Composable () -> Unit = { FolderEmpty() }, onRetry: () -> Unit = state::refresh, header: @Composable () -> Unit = {}) {
     var renaming by remember { mutableStateOf<FileItem?>(null) }
     var info by remember { mutableStateOf<FileItem?>(null) }
     val selecting = state.selection.isNotEmpty()
     val click: (FileItem) -> Unit = { item ->
         when { selecting -> state.toggle(item); item.isDir -> state.open(item); else -> actions.open(item) }
     }
-    if (state.items.isEmpty() && !state.loading) Column(modifier.fillMaxSize()) {
+    if (state.loadFailed) Column(modifier.fillMaxSize()) {
         header()
-        Text(stringResource(R.string.empty_folder), Modifier.padding(24.dp), color = FilemColors.Muted)
+        FamiliaErrorState({ state.back() }, title = stringResource(R.string.load_failed_title), message = stringResource(R.string.load_failed_text),
+            icon = Icons.Outlined.FolderOff, onRetry = onRetry)
+    } else if (state.items.isEmpty() && state.loading) Column(modifier.fillMaxSize()) {
+        header()
+        if (state.grid) FamiliaSkeletonGrid(Modifier.padding(horizontal = 6.dp), rows = 4) else FamiliaSkeletonList(avatar = 56.dp)
+    } else if (state.items.isEmpty()) Column(modifier.fillMaxSize()) {
+        header()
+        empty()
     } else if (state.grid) LazyVerticalGrid(GridCells.Adaptive(116.dp), modifier.fillMaxSize().testTag("grid"),
         contentPadding = PaddingValues(start = 6.dp, end = 6.dp, bottom = 96.dp)) {
         item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) { header() }
@@ -46,12 +64,17 @@ import com.zirakusa.filem.ui.theme.FilemColors
         }
     }
     renaming?.let { item ->
-        NameDialog(stringResource(R.string.rename), item.name, stringResource(R.string.rename), { renaming = null }) {
+        NameDialog(stringResource(R.string.rename), item.name, stringResource(R.string.rename), { renaming = null }, state.names) {
             state.rename(item, it); renaming = null
         }
     }
     info?.let { InfoDialog(it) { info = null } }
 }
+
+/** An empty folder: what goes here and, where a folder can be made, the button for it. */
+@Composable fun FolderEmpty(onNewFolder: (() -> Unit)? = null) = FamiliaEmptyState(Icons.Outlined.FolderOpen,
+    stringResource(R.string.empty_folder), stringResource(R.string.empty_folder_text),
+    actionLabel = stringResource(R.string.new_folder).takeIf { onNewFolder != null }, onAction = onNewFolder)
 
 @Composable private fun ItemMenu(item: FileItem, state: FilesState, actions: Actions, onRename: () -> Unit, onInfo: () -> Unit) {
     var open by remember { mutableStateOf(false) }
