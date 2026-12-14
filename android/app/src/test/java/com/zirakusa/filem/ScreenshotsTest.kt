@@ -10,6 +10,8 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
@@ -23,6 +25,7 @@ import com.zirakusa.filem.data.FileStore
 import com.zirakusa.filem.ui.Actions
 import com.zirakusa.filem.ui.FilemApp
 import com.zirakusa.filem.ui.FilesState
+import com.zirakusa.filem.ui.Screen
 import com.zirakusa.filem.ui.screens.PermissionScreen
 import com.zirakusa.filem.ui.theme.FilemColors
 import com.zirakusa.filem.ui.theme.FilemTheme
@@ -190,5 +193,27 @@ class ScreenshotsTest {
         compose.setContent { FilemTheme { PermissionScreen {} } }
         compose.onNodeWithText("Dar acceso").assertExists()
         compose.onRoot().captureRoboImage("build/screenshots/filem-permission.png")
+    }
+
+    @OptIn(ExperimentalRoborazziApi::class)
+    /** «Estados y errores»: an empty folder with its button, «ya existe» under the field, a folder that is gone, an empty bin. */
+    @Test fun emptyFailedAndFieldStates() {
+        val state = state()
+        compose.setContent { FilemTheme { FilemApp(state, actions) {} } }
+        state.go(Screen.Browse("Alarms"))
+        compose.onNodeWithText("Esta carpeta está vacía").assertExists()
+        compose.onRoot().captureRoboImage("build/screenshots/filem-empty-folder.png")
+        state.go(Screen.Browse(""))
+        compose.onNodeWithContentDescription("Carpeta nueva").performClick()
+        compose.onNode(hasSetTextAction()).performTextInput("download")
+        compose.onNodeWithText("Ya hay algo con ese nombre en esta carpeta.").assertExists()
+        captureScreenRoboImage("build/screenshots/filem-name-taken.png")
+        compose.onNodeWithText("Cancelar").performClick()
+        state.go(Screen.Browse("ya-no-existe"))
+        compose.onNodeWithText("No se pudo abrir esta carpeta").assertExists()
+        compose.onRoot().captureRoboImage("build/screenshots/filem-folder-failed.png")
+        compose.onNodeWithText("Volver").performClick(); assertEquals(Screen.Browse(""), state.screen)
+        state.go(Screen.Trash)
+        compose.onNodeWithText("La papelera está vacía").assertExists()
     }
 }

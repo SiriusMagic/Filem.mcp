@@ -1,3 +1,11 @@
+## Sin publicar
+
+- **Pantallas vacías que dicen qué hacer:** carpeta vacía (con «Carpeta nueva»), tipo sin archivos, Favoritos sin nada (cómo añadir), búsqueda sin resultados (con «Quitar filtros»), Reciente sin archivos o sin archivos de ese tipo (con «Todos los tipos») y Papelera vacía.
+- **Silueta de carga:** al abrir una carpeta, un tipo, Reciente o la Papelera por primera vez se ve la forma de la lista mientras carga (la barra de segmentos sigue arriba).
+- **Carpeta que ya no existe o no se puede leer:** «No se pudo abrir esta carpeta» con «Volver» y «Reintentar» (antes, «Esta carpeta está vacía» y un aviso en inglés que se iba solo). Igual en Reciente y en Buscar.
+- **Carpeta nueva y Cambiar nombre:** el motivo sale bajo el campo («Ya hay algo con ese nombre en esta carpeta.», nombre vacío, demasiado largo, «/» o «\\», «.» y «..»); antes el botón solo se apagaba.
+- Sin herramienta MCP ni intención en Arka: son estados de la pantalla; las herramientas `files_*` ya responden sus errores.
+
 # Filem 0.11.2
 
 - **Barra de carga nueva** al abrir una carpeta y en Recientes: segmentos que se van fijando con un pulso por delante;

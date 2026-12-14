@@ -45,6 +45,8 @@ class FilesState(val store: FileStore, private val prefs: Prefs?, private val sc
     var selection by mutableStateOf(emptySet<String>())
     var clip by mutableStateOf<Clip?>(null)
     var message by mutableStateOf<String?>(null)
+    /** The screen could not be read (a folder moved or deleted, no access): it shows what happened, Volver and Reintentar. */
+    var loadFailed by mutableStateOf(false); private set
     /** «Reciente»: the files of the last 30 days, the type filter and the open groups. */
     var recents by mutableStateOf(emptyList<FileItem>()); private set
     var recentFilter by mutableStateOf<Category?>(null); private set
@@ -56,6 +58,9 @@ class FilesState(val store: FileStore, private val prefs: Prefs?, private val sc
     var showHidden by mutableStateOf(prefs?.showHidden ?: false); private set
 
     init { store.showHidden = showHidden }
+
+    /** The names in the open folder, so «Carpeta nueva» and «Cambiar nombre» can say «ya existe» under the field. */
+    val names: List<String> get() = if (screen is Screen.Browse) items.map { it.name } else emptyList()
 
     val title: String get() = (screen as? Screen.Browse)?.path?.substringAfterLast('/').orEmpty()
 
@@ -140,10 +145,11 @@ class FilesState(val store: FileStore, private val prefs: Prefs?, private val sc
 
     /**
      * Runs [block] off the main thread. A change ([reload]) then reloads the screen and clears the selection, even when
-     * it failed half way (some files may have moved). A failure becomes [message].
+     * it failed half way (some files may have moved). A failed change becomes [message]; a failed read, [loadFailed].
      */
     private fun run(reload: Boolean, quiet: Boolean = false, block: () -> Unit) {
         if (!quiet) loading = true
+        if (!reload && !quiet) loadFailed = false
         scope.launch {
             val error = withContext(io) {
                 val failure = runCatching(block).exceptionOrNull()
@@ -152,7 +158,8 @@ class FilesState(val store: FileStore, private val prefs: Prefs?, private val sc
             }
             if (!quiet) loading = false
             if (reload) selection = emptySet()
-            if (error != null) message = error.message ?: error.toString()
+            if (!reload) loadFailed = error != null
+            else if (error != null) message = error.message ?: error.toString()
         }
     }
 

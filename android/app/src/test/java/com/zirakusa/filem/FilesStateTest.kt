@@ -128,4 +128,15 @@ class FilesStateTest {
         assertEquals(1_510L, f.next(visible = true, now = 500))                  // one read, 2 s after the last
         assertTrue(f.dirty); f.refreshed(2_010); assertFalse(f.dirty)
     }
+
+    /** A folder that can't be read is a failed screen (Volver, Reintentar), not an empty one nor a passing message. */
+    @Test fun aFolderThatIsGoneFails() {
+        state.go(Screen.Browse("Download/no-existe"))
+        assertTrue(state.loadFailed); assertNull(state.message); assertTrue(state.items.isEmpty())
+        File(root, "Download/no-existe").mkdirs()
+        state.refresh(); assertFalse(state.loadFailed)                                          // «Reintentar» once it is back
+        assertTrue(state.back()); state.go(Screen.Browse("Download"))
+        assertFalse(state.loadFailed); assertEquals(listOf("a.pdf", "no-existe"), state.items.map { it.name }.sorted())
+        assertEquals(listOf("a.pdf", "no-existe"), state.names.sorted())                       // for «ya existe» under the field
+    }
 }

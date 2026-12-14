@@ -23,6 +23,7 @@ import com.zirakusa.filem.ui.Actions
 import com.zirakusa.filem.ui.FilesState
 import com.zirakusa.filem.ui.Screen
 import com.zirakusa.filem.ui.theme.FilemColors
+import com.zirakusa.familia.ui.FamiliaEmptyState
 
 /** One folder of the storage. Also used for a category, «Destacados» and search results ([title] given, no FAB). */
 @Composable fun BrowserScreen(state: FilesState, actions: Actions, title: String? = null) {
@@ -42,7 +43,9 @@ import com.zirakusa.filem.ui.theme.FilemColors
                 Overflow(onSelectAll = state::selectAll, onSort = { sorting = true }, onNewFolder = { newFolder = true }.takeIf { path != null })
             }
             if (state.loading) SegmentBar(null, Modifier.padding(horizontal = 16.dp, vertical = 4.dp), height = 4.dp, color = FilemColors.Accent, track = FilemColors.Track)
-            Listing(state, actions, Modifier.weight(1f)) { if (path != null) Breadcrumb(path, storage) { state.go(Screen.Browse(it)) } }
+            Listing(state, actions, Modifier.weight(1f), empty = { EmptyHere(state.screen, title) { newFolder = true } }) {
+                if (path != null) Breadcrumb(path, storage) { state.go(Screen.Browse(it)) }
+            }
             state.clip?.let { clip ->
                 Row(Modifier.fillMaxWidth().background(FilemColors.Bar).navigationBarsPadding().padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically) {
@@ -59,7 +62,7 @@ import com.zirakusa.filem.ui.theme.FilemColors
             Icon(Icons.Outlined.CreateNewFolder, stringResource(R.string.new_folder))
         }
     }
-    if (newFolder) NameDialog(stringResource(R.string.new_folder), "", stringResource(R.string.create_folder), { newFolder = false }) {
+    if (newFolder) NameDialog(stringResource(R.string.new_folder), "", stringResource(R.string.create_folder), { newFolder = false }, state.names) {
         state.createFolder(it); newFolder = false
     }
     if (sorting) SortDialog(state.sort, { sorting = false }) { state.sortBy(it); sorting = false }
@@ -67,6 +70,15 @@ import com.zirakusa.filem.ui.theme.FilemColors
         stringResource(R.string.trash_text), stringResource(R.string.move_to_trash), { trashing = false }) {
         state.trashSelected(); trashing = false
     }
+}
+
+/** Nothing here: a folder (with «Carpeta nueva»), a category with no files of its type, or no favourites yet. */
+@Composable private fun EmptyHere(screen: Screen, title: String?, onNewFolder: () -> Unit) = when (screen) {
+    is Screen.CategoryList -> FamiliaEmptyState(Icons.Outlined.SearchOff, stringResource(R.string.empty_category, title.orEmpty()),
+        stringResource(R.string.empty_category_text))
+    Screen.Starred -> FamiliaEmptyState(Icons.Outlined.StarOutline, stringResource(R.string.empty_favorites),
+        stringResource(R.string.empty_favorites_text, stringResource(R.string.star)))
+    else -> FolderEmpty(onNewFolder)
 }
 
 @Composable private fun Overflow(onSelectAll: () -> Unit, onSort: () -> Unit, onNewFolder: (() -> Unit)?) {

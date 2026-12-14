@@ -23,24 +23,46 @@ import com.zirakusa.filem.data.FileRules
 import com.zirakusa.filem.data.Sort
 import com.zirakusa.filem.data.SortBy
 import com.zirakusa.filem.ui.theme.FilemColors
+import com.zirakusa.familia.ui.FamiliaFieldError
 
-/** «Carpeta nueva» / «Cambiar nombre»: one field, the button only works with a valid name. */
-@Composable fun NameDialog(title: String, initial: String, confirm: String, onDismiss: () -> Unit, onDone: (String) -> Unit) {
+/**
+ * «Carpeta nueva» / «Cambiar nombre»: one field, the button only works with a valid name, and why not right under the
+ * field ([taken]: the names already in that folder). An empty field says nothing until the person has typed.
+ */
+@Composable fun NameDialog(title: String, initial: String, confirm: String, onDismiss: () -> Unit, taken: List<String> = emptyList(),
+    onDone: (String) -> Unit) {
     val dot = initial.lastIndexOf('.').takeIf { it > 0 } ?: initial.length
     var value by remember { mutableStateOf(TextFieldValue(initial, TextRange(0, dot))) }
+    var typed by remember { mutableStateOf(false) }
     val focus = remember { FocusRequester() }
-    val valid = FileRules.nameProblem(value.text.trim()) == null && value.text.trim() != initial
+    val issue = FileRules.nameIssue(value.text, initial, taken)
+    val valid = issue == null && value.text.trim() != initial
+    val error = nameIssueText(issue?.takeIf { it != "EMPTY" || typed })
     AlertDialog(onDismiss, shape = RoundedCornerShape(28.dp), containerColor = FilemColors.Scrim,
         title = { Text(title, fontSize = 26.sp) },
         text = {
-            OutlinedTextField(value, { value = it }, Modifier.fillMaxWidth().focusRequester(focus), singleLine = true,
-                placeholder = { Text(stringResource(R.string.folder_name_hint)) },
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { if (valid) onDone(value.text) }))
+            Column {
+                OutlinedTextField(value, { if (it.text != value.text) typed = true; value = it }, Modifier.fillMaxWidth().focusRequester(focus),
+                    singleLine = true, isError = error != null,
+                    placeholder = { Text(stringResource(R.string.folder_name_hint)) },
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { if (valid) onDone(value.text) }))
+                FamiliaFieldError(error)
+            }
         },
         confirmButton = { Button({ onDone(value.text) }, enabled = valid) { Text(confirm) } },
         dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } })
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+}
+
+/** What is wrong with a name, in the person's words ([FileRules.nameIssue]'s code), or null. */
+@Composable private fun nameIssueText(code: String?): String? = when (code) {
+    null -> null
+    "EMPTY" -> stringResource(R.string.name_empty)
+    "TOO_LONG" -> stringResource(R.string.name_too_long, FileRules.NAME_MAX)
+    "RESERVED" -> stringResource(R.string.name_reserved)
+    "TAKEN" -> stringResource(R.string.name_taken)
+    else -> stringResource(R.string.name_bad_character)
 }
 
 @Composable fun SortDialog(current: Sort, onDismiss: () -> Unit, onPick: (Sort) -> Unit) {

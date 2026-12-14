@@ -21,6 +21,16 @@ class FileRulesTest {
         assertEquals("TOO_LONG", FileRules.nameProblem("x".repeat(256)))
     }
 
+    /** What «Carpeta nueva» and «Cambiar nombre» say under the field: the rules above, and a name already in the folder. */
+    @Test fun nameIssuesUnderTheField() {
+        assertNull(FileRules.nameIssue(" Facturas ", taken = listOf("Download")))              // trimmed, as it is saved
+        assertEquals("EMPTY", FileRules.nameIssue("   "))
+        assertEquals("BAD_CHARACTER", FileRules.nameIssue("a/b"))
+        assertEquals("TAKEN", FileRules.nameIssue("download", taken = listOf("Download")))    // the storage ignores case
+        assertNull(FileRules.nameIssue("foto.jpg", initial = "foto.jpg", taken = listOf("foto.jpg")))  // its own name
+        assertEquals("TAKEN", FileRules.nameIssue("b.jpg", initial = "a.jpg", taken = listOf("a.jpg", "b.jpg")))
+    }
+
     @Test fun pathsNeverLeaveTheStorage() {
         assertEquals("Download/a", FileRules.cleanPath("/Download//a/"))
         assertEquals("", FileRules.cleanPath("/"))
