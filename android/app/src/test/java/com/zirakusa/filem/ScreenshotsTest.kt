@@ -12,6 +12,9 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.performTextInput
+import com.zirakusa.filem.ui.screens.rememberNameForm
+import com.zirakusa.filem.ui.screens.NameField
+import androidx.compose.material3.Surface
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
@@ -75,9 +78,6 @@ class ScreenshotsTest {
         put("Movies/video.mp4", 120_000_000, 4)
         put("Documents/notas.txt", 900, 12)
     }
-
-    /** With the clock paused: let the main thread run, then one frame, a few times over (about half a second). */
-    private fun settle() = repeat(30) { compose.waitForIdle(); compose.mainClock.advanceTimeByFrame() }
 
     private fun state() = FilesState(FileStore(storage()), null, CoroutineScope(Dispatchers.Unconfined), Dispatchers.Unconfined)
         .also { it.refresh() }
@@ -207,25 +207,21 @@ class ScreenshotsTest {
         compose.onNodeWithText("Esta carpeta está vacía").assertExists()
         compose.onRoot().captureRoboImage("build/screenshots/filem-empty-folder.png")
         compose.runOnIdle { state.go(Screen.Browse("")) }
-        // The dialog focuses its field and the cursor blinks for ever: with the clock running on its own the test
-        // never goes idle (AppNotIdleException). While the dialog is open the test moves the clock by hand, a frame at
-        // a time, letting the dialog's window attach between frames.
-        compose.mainClock.autoAdvance = false
-        compose.onNodeWithContentDescription("Carpeta nueva").performClick()
-        settle()
-        compose.onNodeWithText("Crear carpeta").assertExists()
-        compose.onNode(hasSetTextAction()).performTextInput("download")
-        settle()
-        compose.onNodeWithText("Ya hay algo con ese nombre en esta carpeta.").assertExists()
-        captureScreenRoboImage("build/screenshots/filem-name-taken.png")
-        compose.onNodeWithText("Cancelar").performClick()
-        settle()
-        compose.mainClock.autoAdvance = true
         compose.runOnIdle { state.go(Screen.Browse("ya-no-existe")) }
         compose.onNodeWithText("No se pudo abrir esta carpeta").assertExists()
         compose.onRoot().captureRoboImage("build/screenshots/filem-folder-failed.png")
         compose.onNodeWithText("Volver").performClick(); assertEquals(Screen.Browse(""), state.screen)
         compose.runOnIdle { state.go(Screen.Trash) }
         compose.onNodeWithText("La papelera está vacía").assertExists()
+    }
+
+    /** «Carpeta nueva» with a name already in the folder: why not, right under the field. The field is tested on its
+     *  own: inside the dialog's window Robolectric never goes idle once the field has the focus. */
+    @Test fun nameTakenIsSaidUnderTheField() {
+        compose.setContent { FilemTheme { Surface(color = FilemColors.Scrim) { NameField(rememberNameForm("", listOf("Download", "Music"))) {} } } }
+        compose.onNodeWithText("Ya hay algo con ese nombre en esta carpeta.").assertDoesNotExist()
+        compose.onNode(hasSetTextAction()).performTextInput("download")
+        compose.onNodeWithText("Ya hay algo con ese nombre en esta carpeta.").assertExists()
+        compose.onRoot().captureRoboImage("build/screenshots/filem-name-taken.png")
     }
 }
