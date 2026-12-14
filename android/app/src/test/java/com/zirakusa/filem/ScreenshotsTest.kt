@@ -12,6 +12,8 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.printToString
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
@@ -210,6 +212,11 @@ class ScreenshotsTest {
         compose.onNodeWithContentDescription("Carpeta nueva").performClick()
         compose.mainClock.autoAdvance = false
         compose.mainClock.advanceTimeBy(1_000)
+        if (compose.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isEmpty()) {
+            val roots = compose.onAllNodes(isRoot())
+            val tree = (0 until roots.fetchSemanticsNodes().size).joinToString("\n") { roots[it].printToString() }
+            throw AssertionError("DIAG sin campo de texto tras «Carpeta nueva»:\n$tree")
+        }
         compose.onNode(hasSetTextAction()).performTextReplacement("download")
         compose.mainClock.advanceTimeBy(1_000)
         compose.onNodeWithText("Ya hay algo con ese nombre en esta carpeta.").assertExists()
