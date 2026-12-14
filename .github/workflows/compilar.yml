@@ -60,12 +60,14 @@ jobs:
         run: |
           rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
           cargo install cargo-ndk --locked
+      # Lo que pide CLAUDE.md (pruebas, lint de la app y build de release), más las pruebas de familia.
+      # El lint de familia no va aquí: su original vive en Inicio y se arregla allí.
       - name: Compilar, probar y revisar (lint)
         shell: bash
         working-directory: ${{ steps.dir.outputs.dir }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug testDebugUnitTest lintDebug --stacktrace
+          ./gradlew testDebugUnitTest :app:lintDebug :app:assembleRelease assembleDebug --stacktrace
       - name: Pruebas que fallaron (mensaje completo)
         if: failure()
         shell: bash
