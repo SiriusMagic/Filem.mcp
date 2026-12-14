@@ -200,20 +200,27 @@ class ScreenshotsTest {
     @Test fun emptyFailedAndFieldStates() {
         val state = state()
         compose.setContent { FilemTheme { FilemApp(state, actions) {} } }
-        state.go(Screen.Browse("Alarms"))
+        compose.runOnIdle { state.go(Screen.Browse("Alarms")) }
         compose.onNodeWithText("Esta carpeta está vacía").assertExists()
         compose.onRoot().captureRoboImage("build/screenshots/filem-empty-folder.png")
-        state.go(Screen.Browse(""))
+        compose.runOnIdle { state.go(Screen.Browse("")) }
+        // The dialog focuses its field and the cursor blinks for ever: with the clock running on its own the test
+        // never goes idle (AppNotIdleException). Drive the clock by hand while the dialog is open.
+        compose.mainClock.autoAdvance = false
         compose.onNodeWithContentDescription("Carpeta nueva").performClick()
+        compose.mainClock.advanceTimeBy(1_000)
         compose.onNode(hasSetTextAction()).performTextInput("download")
+        compose.mainClock.advanceTimeBy(1_000)
         compose.onNodeWithText("Ya hay algo con ese nombre en esta carpeta.").assertExists()
         captureScreenRoboImage("build/screenshots/filem-name-taken.png")
         compose.onNodeWithText("Cancelar").performClick()
-        state.go(Screen.Browse("ya-no-existe"))
+        compose.mainClock.advanceTimeBy(1_000)
+        compose.mainClock.autoAdvance = true
+        compose.runOnIdle { state.go(Screen.Browse("ya-no-existe")) }
         compose.onNodeWithText("No se pudo abrir esta carpeta").assertExists()
         compose.onRoot().captureRoboImage("build/screenshots/filem-folder-failed.png")
         compose.onNodeWithText("Volver").performClick(); assertEquals(Screen.Browse(""), state.screen)
-        state.go(Screen.Trash)
+        compose.runOnIdle { state.go(Screen.Trash) }
         compose.onNodeWithText("La papelera está vacía").assertExists()
     }
 }
