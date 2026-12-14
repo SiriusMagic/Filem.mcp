@@ -9,6 +9,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+# Maven Central a veces responde 429 (demasiadas peticiones) a los runners de GitHub: más reintentos con espera.
+env:
+  GRADLE_OPTS: -Dorg.gradle.internal.repository.max.retries=8 -Dorg.gradle.internal.repository.initial.backoff=3000
 concurrency:
   group: compilar-${{ github.ref }}
   cancel-in-progress: true
