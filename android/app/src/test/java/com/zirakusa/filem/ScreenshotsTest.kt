@@ -11,11 +11,7 @@ import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.performTextReplacement
-import androidx.compose.ui.test.printToString
-import androidx.compose.ui.test.isRoot
-import androidx.compose.ui.test.performSemanticsAction
-import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
@@ -79,6 +75,9 @@ class ScreenshotsTest {
         put("Movies/video.mp4", 120_000_000, 4)
         put("Documents/notas.txt", 900, 12)
     }
+
+    /** With the clock paused: let the main thread run, then one frame, a few times over (about half a second). */
+    private fun settle() = repeat(30) { compose.waitForIdle(); compose.mainClock.advanceTimeByFrame() }
 
     private fun state() = FilesState(FileStore(storage()), null, CoroutineScope(Dispatchers.Unconfined), Dispatchers.Unconfined)
         .also { it.refresh() }
@@ -209,22 +208,18 @@ class ScreenshotsTest {
         compose.onRoot().captureRoboImage("build/screenshots/filem-empty-folder.png")
         compose.runOnIdle { state.go(Screen.Browse("")) }
         // The dialog focuses its field and the cursor blinks for ever: with the clock running on its own the test
-        // never goes idle (AppNotIdleException). The click goes in with the clock running; from there, while the
-        // dialog is open, the test moves the clock by hand.
-        compose.onNodeWithContentDescription("Carpeta nueva").performSemanticsAction(SemanticsActions.OnClick)
+        // never goes idle (AppNotIdleException). While the dialog is open the test moves the clock by hand, a frame at
+        // a time, letting the dialog's window attach between frames.
         compose.mainClock.autoAdvance = false
-        compose.mainClock.advanceTimeBy(1_000)
-        if (compose.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isEmpty()) {
-            val roots = compose.onAllNodes(isRoot())
-            val tree = (0 until roots.fetchSemanticsNodes().size).joinToString("\n") { roots[it].printToString(maxDepth = 3) }
-            throw AssertionError("DIAG sin campo de texto tras «Carpeta nueva»:\n$tree")
-        }
-        compose.onNode(hasSetTextAction()).performTextReplacement("download")
-        compose.mainClock.advanceTimeBy(1_000)
+        compose.onNodeWithContentDescription("Carpeta nueva").performClick()
+        settle()
+        compose.onNodeWithText("Crear carpeta").assertExists()
+        compose.onNode(hasSetTextAction()).performTextInput("download")
+        settle()
         compose.onNodeWithText("Ya hay algo con ese nombre en esta carpeta.").assertExists()
         captureScreenRoboImage("build/screenshots/filem-name-taken.png")
         compose.onNodeWithText("Cancelar").performClick()
-        compose.mainClock.advanceTimeBy(1_000)
+        settle()
         compose.mainClock.autoAdvance = true
         compose.runOnIdle { state.go(Screen.Browse("ya-no-existe")) }
         compose.onNodeWithText("No se pudo abrir esta carpeta").assertExists()
