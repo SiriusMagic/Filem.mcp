@@ -11,6 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
@@ -31,35 +32,48 @@ import com.zirakusa.familia.ui.FamiliaFieldError
  */
 @Composable fun NameDialog(title: String, initial: String, confirm: String, onDismiss: () -> Unit, taken: List<String> = emptyList(),
     onDone: (String) -> Unit) {
-    val dot = initial.lastIndexOf('.').takeIf { it > 0 } ?: initial.length
-    var value by remember { mutableStateOf(TextFieldValue(initial, TextRange(0, dot))) }
-    var typed by remember { mutableStateOf(false) }
-    val focus = remember { FocusRequester() }
-    val issue = FileRules.nameIssue(value.text, initial, taken)
-    val valid = issue == null && value.text.trim() != initial
-    val error = nameIssueText(issue?.takeIf { it != "EMPTY" || typed })
+    val form = rememberNameForm(initial, taken)
     AlertDialog(onDismiss, shape = RoundedCornerShape(28.dp), containerColor = FilemColors.Scrim,
         title = { Text(title, fontSize = 26.sp) },
-        text = {
-            Column {
-                OutlinedTextField(value, { if (it.text != value.text) typed = true; value = it }, Modifier.fillMaxWidth().focusRequester(focus),
-                    singleLine = true, isError = error != null,
-                    placeholder = { Text(stringResource(R.string.folder_name_hint)) },
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = { if (valid) onDone(value.text) }))
-                FamiliaFieldError(error)
-            }
-        },
-        confirmButton = { Button({ onDone(value.text) }, enabled = valid) { Text(confirm) } },
+        text = { NameField(form) { if (form.valid) onDone(form.text) } },
+        confirmButton = { Button({ onDone(form.text) }, enabled = form.valid) { Text(confirm) } },
         dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } })
-    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    LaunchedEffect(Unit) { runCatching { form.focus.requestFocus() } }
+}
+
+/** What the name field holds: the text (name selected without its extension), whether the person has typed yet. */
+@Stable class NameForm(val initial: String, taken: List<String>) {
+    var value by mutableStateOf(TextFieldValue(initial, TextRange(0, initial.lastIndexOf('.').takeIf { it > 0 } ?: initial.length)))
+    var typed by mutableStateOf(false)
+    var taken by mutableStateOf(taken)
+    val focus = FocusRequester()
+    val text: String get() = value.text
+    val issue: String? get() = FileRules.nameIssue(value.text, initial, taken)
+    val valid: Boolean get() = issue == null && value.text.trim() != initial
+}
+
+@Composable fun rememberNameForm(initial: String, taken: List<String>): NameForm =
+    remember(initial) { NameForm(initial, taken) }.also { it.taken = taken }
+
+/** The name box and, right under it, why that name can't be used. An empty box says nothing until the person types. */
+@Composable fun NameField(form: NameForm, onDone: () -> Unit) {
+    val error = nameIssueText(form.issue?.takeIf { it != "EMPTY" || form.typed })
+    Column {
+        OutlinedTextField(form.value, { if (it.text != form.value.text) form.typed = true; form.value = it },
+            Modifier.fillMaxWidth().focusRequester(form.focus),
+            singleLine = true, isError = error != null,
+            placeholder = { Text(stringResource(R.string.folder_name_hint)) },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { onDone() }))
+        FamiliaFieldError(error)
+    }
 }
 
 /** What is wrong with a name, in the person's words ([FileRules.nameIssue]'s code), or null. */
 @Composable private fun nameIssueText(code: String?): String? = when (code) {
     null -> null
     "EMPTY" -> stringResource(R.string.name_empty)
-    "TOO_LONG" -> stringResource(R.string.name_too_long, FileRules.NAME_MAX)
+    "TOO_LONG" -> pluralStringResource(R.plurals.name_too_long, FileRules.NAME_MAX, FileRules.NAME_MAX)
     "RESERVED" -> stringResource(R.string.name_reserved)
     "TAKEN" -> stringResource(R.string.name_taken)
     else -> stringResource(R.string.name_bad_character)

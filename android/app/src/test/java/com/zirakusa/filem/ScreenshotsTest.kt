@@ -12,6 +12,9 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.performTextInput
+import com.zirakusa.filem.ui.screens.rememberNameForm
+import com.zirakusa.filem.ui.screens.NameField
+import androidx.compose.material3.Surface
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
@@ -200,20 +203,25 @@ class ScreenshotsTest {
     @Test fun emptyFailedAndFieldStates() {
         val state = state()
         compose.setContent { FilemTheme { FilemApp(state, actions) {} } }
-        state.go(Screen.Browse("Alarms"))
+        compose.runOnIdle { state.go(Screen.Browse("Alarms")) }
         compose.onNodeWithText("Esta carpeta está vacía").assertExists()
         compose.onRoot().captureRoboImage("build/screenshots/filem-empty-folder.png")
-        state.go(Screen.Browse(""))
-        compose.onNodeWithContentDescription("Carpeta nueva").performClick()
-        compose.onNode(hasSetTextAction()).performTextInput("download")
-        compose.onNodeWithText("Ya hay algo con ese nombre en esta carpeta.").assertExists()
-        captureScreenRoboImage("build/screenshots/filem-name-taken.png")
-        compose.onNodeWithText("Cancelar").performClick()
-        state.go(Screen.Browse("ya-no-existe"))
+        compose.runOnIdle { state.go(Screen.Browse("")) }
+        compose.runOnIdle { state.go(Screen.Browse("ya-no-existe")) }
         compose.onNodeWithText("No se pudo abrir esta carpeta").assertExists()
         compose.onRoot().captureRoboImage("build/screenshots/filem-folder-failed.png")
         compose.onNodeWithText("Volver").performClick(); assertEquals(Screen.Browse(""), state.screen)
-        state.go(Screen.Trash)
+        compose.runOnIdle { state.go(Screen.Trash) }
         compose.onNodeWithText("La papelera está vacía").assertExists()
+    }
+
+    /** «Carpeta nueva» with a name already in the folder: why not, right under the field. The field is tested on its
+     *  own: inside the dialog's window Robolectric never goes idle once the field has the focus. */
+    @Test fun nameTakenIsSaidUnderTheField() {
+        compose.setContent { FilemTheme { Surface(color = FilemColors.Scrim) { NameField(rememberNameForm("", listOf("Download", "Music"))) {} } } }
+        compose.onNodeWithText("Ya hay algo con ese nombre en esta carpeta.").assertDoesNotExist()
+        compose.onNode(hasSetTextAction()).performTextInput("download")
+        compose.onNodeWithText("Ya hay algo con ese nombre en esta carpeta.").assertExists()
+        compose.onRoot().captureRoboImage("build/screenshots/filem-name-taken.png")
     }
 }

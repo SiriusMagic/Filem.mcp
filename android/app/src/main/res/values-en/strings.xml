@@ -127,7 +127,7 @@
     <string name="load_failed_title">Couldn\'t open this folder</string>
     <string name="load_failed_text">It may have been moved or deleted, or Filem may no longer have access.</string>
     <string name="name_empty">Type a name.</string>
-    <string name="name_too_long">The name is too long (up to %1$d characters).</string>
+    <plurals name="name_too_long"><item quantity="one">The name is too long (up to %1$d character).</item><item quantity="other">The name is too long (up to %1$d characters).</item></plurals>
     <string name="name_reserved">“.” and “..” can\'t be used as a name.</string>
     <string name="name_bad_character">The name can\'t have / or \\ or invisible characters.</string>
     <string name="name_taken">Something with that name is already in this folder.</string>
