@@ -14,6 +14,8 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.printToString
 import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
@@ -209,12 +211,12 @@ class ScreenshotsTest {
         // The dialog focuses its field and the cursor blinks for ever: with the clock running on its own the test
         // never goes idle (AppNotIdleException). The click goes in with the clock running; from there, while the
         // dialog is open, the test moves the clock by hand.
-        compose.onNodeWithContentDescription("Carpeta nueva").performClick()
+        compose.onNodeWithContentDescription("Carpeta nueva").performSemanticsAction(SemanticsActions.OnClick)
         compose.mainClock.autoAdvance = false
         compose.mainClock.advanceTimeBy(1_000)
         if (compose.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isEmpty()) {
             val roots = compose.onAllNodes(isRoot())
-            val tree = (0 until roots.fetchSemanticsNodes().size).joinToString("\n") { roots[it].printToString() }
+            val tree = (0 until roots.fetchSemanticsNodes().size).joinToString("\n") { roots[it].printToString(maxDepth = 3) }
             throw AssertionError("DIAG sin campo de texto tras «Carpeta nueva»:\n$tree")
         }
         compose.onNode(hasSetTextAction()).performTextReplacement("download")
