@@ -11,6 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
@@ -72,7 +73,7 @@ import com.zirakusa.familia.ui.FamiliaFieldError
 @Composable private fun nameIssueText(code: String?): String? = when (code) {
     null -> null
     "EMPTY" -> stringResource(R.string.name_empty)
-    "TOO_LONG" -> stringResource(R.string.name_too_long, FileRules.NAME_MAX)
+    "TOO_LONG" -> pluralStringResource(R.plurals.name_too_long, FileRules.NAME_MAX, FileRules.NAME_MAX)
     "RESERVED" -> stringResource(R.string.name_reserved)
     "TAKEN" -> stringResource(R.string.name_taken)
     else -> stringResource(R.string.name_bad_character)

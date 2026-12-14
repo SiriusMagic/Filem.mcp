@@ -127,7 +127,7 @@
     <string name="load_failed_title">No se pudo abrir esta carpeta</string>
     <string name="load_failed_text">Puede que se haya movido o borrado, o que Filem ya no tenga acceso.</string>
     <string name="name_empty">Escribe un nombre.</string>
-    <string name="name_too_long">El nombre es demasiado largo (hasta %1$d letras).</string>
+    <plurals name="name_too_long"><item quantity="one">El nombre es demasiado largo (hasta %1$d letra).</item><item quantity="many">El nombre es demasiado largo (hasta %1$d letras).</item><item quantity="other">El nombre es demasiado largo (hasta %1$d letras).</item></plurals>
     <string name="name_reserved">«.» y «..» no se pueden usar como nombre.</string>
     <string name="name_bad_character">El nombre no puede llevar / ni \\ ni caracteres invisibles.</string>
     <string name="name_taken">Ya hay algo con ese nombre en esta carpeta.</string>
