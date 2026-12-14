@@ -205,9 +205,10 @@ class ScreenshotsTest {
         compose.onRoot().captureRoboImage("build/screenshots/filem-empty-folder.png")
         compose.runOnIdle { state.go(Screen.Browse("")) }
         // The dialog focuses its field and the cursor blinks for ever: with the clock running on its own the test
-        // never goes idle (AppNotIdleException). Drive the clock by hand while the dialog is open.
-        compose.mainClock.autoAdvance = false
+        // never goes idle (AppNotIdleException). The click goes in with the clock running; from there, while the
+        // dialog is open, the test moves the clock by hand.
         compose.onNodeWithContentDescription("Carpeta nueva").performClick()
+        compose.mainClock.autoAdvance = false
         compose.mainClock.advanceTimeBy(1_000)
         compose.onNode(hasSetTextAction()).performTextReplacement("download")
         compose.mainClock.advanceTimeBy(1_000)
