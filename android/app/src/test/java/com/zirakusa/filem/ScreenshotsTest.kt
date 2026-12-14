@@ -11,7 +11,7 @@ import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
@@ -209,7 +209,7 @@ class ScreenshotsTest {
         compose.mainClock.autoAdvance = false
         compose.onNodeWithContentDescription("Carpeta nueva").performClick()
         compose.mainClock.advanceTimeBy(1_000)
-        compose.onNode(hasSetTextAction()).performTextInput("download")
+        compose.onNode(hasSetTextAction()).performTextReplacement("download")
         compose.mainClock.advanceTimeBy(1_000)
         compose.onNodeWithText("Ya hay algo con ese nombre en esta carpeta.").assertExists()
         captureScreenRoboImage("build/screenshots/filem-name-taken.png")
