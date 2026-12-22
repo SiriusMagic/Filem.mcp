@@ -7,13 +7,29 @@ Administrador de archivos para Android con servidor MCP, de la familia de Stone,
   «Navegador» y el botón de búsqueda.
 - **Reciente:** archivos de los últimos 30 días agrupados en Hoy, Ayer, Últimos 7 días y Últimos 30 días, con filtro.
   Se actualiza solo cuando llega un archivo nuevo (una descarga, una foto), sin cerrar la app y sin gastar batería en segundo plano.
-- **Carpetas:** lista o cuadrícula, ordenar por nombre/fecha/tamaño/tipo, carpeta nueva, cambiar nombre, copiar y mover
-  («Pegar aquí»), compartir, favoritos, información y papelera (30 días).
-- **Buscar:** por nombre, sin importar acentos, con filtros de tipo, fecha y orden, campo abajo e historial.
+- **Carpetas:** lista o cuadrícula, ordenar por nombre/fecha/tamaño/tipo, carpeta nueva, cambiar nombre (avisa si cambia la
+  extensión), copiar y mover («Pegar aquí», con progreso y «Cancelar»; nunca sobrescribe), compartir, favoritos,
+  información y papelera (30 días, con búsqueda; restaurar nunca reemplaza un archivo).
+- **ZIP:** comprimir, ver por dentro sin extraer y extraer a una carpeta nueva. Nunca sobrescribe; rechaza rutas que salen
+  de la carpeta («..», absolutas) y bombas ZIP. Solo ZIP sin contraseña.
+- **Almacenamiento y «Liberar espacio»:** qué ocupa cada tipo y listas de archivos grandes, antiguos y duplicados (por
+  contenido, SHA-256). Lo que marques va a la Papelera; en duplicados siempre queda una copia.
+- **Buscar:** por nombre, sin importar acentos, con filtros de tipo, fecha y orden, campo abajo e historial (20). Atajo
+  «Buscar archivos» en el icono. «Recibido» se filtra por WhatsApp, Telegram, Bluetooth o Descargas.
 - **Abrir:** «Abrir con…» ofrece primero nuestras apps según el tipo (Stone Video, Stone, Luma, Notas); los APK muestran
   su icono y se instalan al tocarlos.
 - **Resumen para Inicio:** tus documentos recientes en la tarjeta «Documentos» de «Hoy».
-- **Elegir archivo:** otras apps (Reloj › Añadir nuevo) abren Filem para escoger un archivo, que se les entrega al tocarlo.
-- **Herramientas para Arka (IPC firmado):** Claude, ChatGPT o Gateway Hub pueden listar, buscar, leer textos pequeños y (con permiso de escritura)
-  crear carpetas, renombrar, copiar, mover y mandar a la papelera. Herramientas `files_*`.
-- APK: `android/Filem-<versión>.apk`.
+- **Elegir archivo:** otras apps (Reloj › Añadir nuevo) abren Filem para escoger un archivo, que se les entrega al tocarlo
+  (o varios, si la app los pide).
+- **Herramientas para Arka (IPC firmado):** Claude, ChatGPT o Gateway Hub pueden listar, buscar, leer textos pequeños, mirar
+  dentro de un ZIP y ver archivos grandes, antiguos y duplicados; con permiso de escritura, crear carpetas, renombrar,
+  copiar, comprimir, extraer, restaurar de la papelera y marcar favoritos. **Mandar a la papelera, mover y vaciar la
+  papelera siempre te lo preguntan** en una notificación del teléfono; sin notificaciones, no pasa nada. Herramientas `files_*`.
+- Sin permiso de internet, sin anuncios, sin cuentas ni nube. Licencia Apache 2.0 (`LICENSE`).
+- APK: `android/Filem-<versión>.apk` (en Git LFS).
+
+## Actualizar desde 0.11.3
+
+La 1.0.0 está firmada con otra clave, así que **hay que desinstalar Filem 0.11.3 una vez** antes de instalarla. Al
+desinstalar se pierden los ajustes de Filem (favoritos, vista, orden, historial de búsqueda) y debes contar con perder
+también la Papelera: restaura antes lo que quieras conservar. Tus demás archivos no se tocan.

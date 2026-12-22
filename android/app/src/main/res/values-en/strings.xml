@@ -109,7 +109,7 @@
     <string name="icon_soft">Soft</string>
     <string name="icon_hint">Changes the home-screen icon. Some launchers take a few seconds to show it.</string>
     <string name="mcp_no_arka">Install Arka to turn MCP mode on.</string>
-    <string name="privacy_text">Filem keeps the trash and settings only on this phone. Your files never leave it except through MCP mode, if you turn it on in Arka; the internet is only for that.</string>
+    <string name="privacy_text">Filem has no internet permission: your files never leave the phone unless you share them, or to Arka over signed IPC if you turn it on. Sending to the trash, moving or emptying it from Arka always asks you first.</string>
     <string name="accent_green">Green</string>
     <string name="empty_folder_text">Create a folder here or paste what you copied.</string>
     <string name="empty_category">No %1$s on the phone</string>

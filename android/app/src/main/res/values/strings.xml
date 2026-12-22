@@ -109,7 +109,7 @@
     <string name="icon_soft">Suave</string>
     <string name="icon_hint">Cambia el icono de la pantalla de inicio. Algunos lanzadores tardan unos segundos en mostrarlo.</string>
     <string name="mcp_no_arka">Instala Arka para activar el Modo MCP.</string>
-    <string name="privacy_text">Filem guarda la papelera y los ajustes solo en este teléfono. Tus archivos no salen de él salvo por el Modo MCP, si lo activas en Arka; internet es solo para eso.</string>
+    <string name="privacy_text">Filem no tiene permiso de internet: tus archivos no salen del teléfono salvo que los compartas, o a Arka por IPC firmado si lo activas. Mandar a la Papelera, mover o vaciarla desde Arka siempre te lo pregunta antes.</string>
     <string name="accent_green">Verde</string>
     <string name="empty_folder_text">Crea una carpeta aquí o pega lo que copiaste.</string>
     <string name="empty_category">No hay %1$s en el teléfono</string>

@@ -1,7 +1,12 @@
 # Pendiente
 
 - Carpeta segura (como la Bóveda de Luma, con el bloqueo del teléfono).
-- Limpiar: duplicados, archivos grandes y descargas viejas.
 - Miniaturas de video y PDF; tema claro.
 - Tarjeta SD y USB en «Todo el almacenamiento».
-- Comprimir y descomprimir ZIP.
+- RAR, 7z, tar y gz, y ZIP con contraseña: hacen falta bibliotecas (revisar su licencia); hoy solo ZIP sin contraseña.
+- Abrir un ZIP que llega desde otra app («Abrir con» Filem): habría que copiarlo antes a la caché.
+- Marca «instalada» en los APK: sin `QUERY_ALL_PACKAGES` Android no deja ver qué apps hay; no se pedirá ese permiso.
+- Papelera en cada volumen (SD/USB), con la tarjeta SD.
+- Guardar estados de apps de mensajería: lee una carpeta oculta de otra app; queda fuera por privacidad.
+- Arrastrar y soltar entre ventanas; widget de recientes (hoy, la tarjeta de Inicio).
+- Limpieza de «basura», sonido al borrar y conexión con el PC: dependen de servicios del fabricante; sin alternativa local.

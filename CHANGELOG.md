@@ -1,3 +1,56 @@
+# Filem 1.0.0: comprimir, liberar espacio y Arka pregunta antes
+
+> **Actualizar desde 0.11.3 pide desinstalar una vez.** La clave de firma cambió, así que Android no deja instalar
+> 1.0.0 encima de 0.11.3. Al desinstalar se pierden los ajustes de Filem (favoritos, vista, orden, historial de
+> búsqueda) y debes contar con perder también la Papelera: restaura antes lo que quieras conservar. Tus demás archivos
+> no se tocan.
+
+- **Comprimir en ZIP** (⋮ de un archivo o carpeta, o el icono de ZIP con varios seleccionados): nombre propuesto y
+  editable («Fotos.zip», «Archivos.zip» si son varios), junto al primero, nivel bajo (rápido). Nunca sobrescribe: un nombre
+  ocupado recibe « (1)». Si falla o lo cancelas, se borra el ZIP a medias.
+- **Ver contenido y Extraer:** tocar un .zip lo abre dentro de Filem (carpetas y archivos, sin extraer). «Extraer» o
+  «Extraer aquí» crean siempre una carpeta nueva con el nombre del ZIP, numerada si ya existe; dentro, una entrada repetida
+  se numera. Es seguro: se rechazan las entradas con «..» o rutas absolutas (con comprobación de la ruta canónica), y se
+  para en 10 000 entradas, 4 GB, el espacio libre o una entrada que crece más de 200 veces (bombas ZIP). Si algo falla, se
+  borra solo la carpeta nueva. Solo ZIP sin contraseña (los cifrados dicen que no se pueden abrir).
+- **Copiar, mover, comprimir y extraer con progreso:** cuántos van, bytes y «Cancelar» (lo hecho se queda). Antes de
+  copiar se comprueba el espacio libre; mover a otra carpeta copia cada archivo (conservando su fecha) y borra el original
+  solo cuando su copia está completa.
+- **Almacenamiento y «Liberar espacio»** (Navegador › Ubicación): barra con lo que ocupa cada tipo, «Apps, sistema y otros»
+  y lo libre; y tres listas que **solo leen**: **Archivos grandes** (50 MB por defecto; 10/50/100/500), **Archivos antiguos**
+  (sin cambios en 45 días por defecto; 30/45/90/180/365; fotos, videos, audio, documentos y APK) y **Duplicados** (mismo
+  tamaño y mismo SHA-256: compara el contenido, nunca solo el nombre). Lo que marques va **a la Papelera** tras confirmar,
+  nunca se borra directamente. En Duplicados, «Marcar copias extra» deja la más nueva de cada grupo y no se puede marcar la
+  última copia.
+- **Papelera:** buscar dentro, y cuántos días le quedan a cada elemento. Restaurar nunca reemplaza: si el nombre está
+  ocupado vuelve como «nombre (1)» y te lo dice.
+- **Recibido por app:** Todo, WhatsApp, Telegram, Bluetooth o Descargas.
+- **Cambiar nombre:** pide confirmación si cambia la extensión; avisa de que un nombre con punto delante queda oculto.
+- **Buscar:** el historial guarda 20 búsquedas (antes 10). **Atajo «Buscar archivos»** con pulsación larga en el icono.
+- **Elegir archivo para otras apps:** si la app pide varios, se marcan con pulsación larga y «Elegir» los devuelve.
+- **Permiso nuevo: notificaciones** (Android 13+, se pide una vez). Solo para las preguntas de Arka; sin él, Arka recibe
+  `CANNOT_ASK` y no pasa nada. No hay permisos amplios nuevos (el acceso a todos los archivos ya lo tenía Filem) ni internet.
+- **Licencia** Apache 2.0 (`LICENSE`), y política de privacidad y licencias propias de Filem en `assets/familia`.
+
+**Herramientas para Arka (MCP):**
+- Nuevas de solo lectura: `files_trash_list` (con búsqueda y días restantes), `files_archive_list`, `files_large`,
+  `files_old`, `files_duplicates`, `files_favorites`. `files_storage` añade usado, «otros» y Papelera; `files_search` añade
+  `source` para Recibido.
+- Nuevas de escritura (nunca sobrescriben): `files_compress`, `files_extract`, `files_trash_restore`, `files_favorite_set`.
+- **Preguntan en el teléfono:** `files_trash` (ahora también `paths`, hasta 50), `files_move` y la nueva `files_trash_empty`
+  solo publican una notificación «Arka quiere…» con «Confirmar» (receptor no exportado, PendingIntent inmutable; la
+  pregunta caduca a los 15 minutos y se usa una vez). Antes `files_trash` y `files_move` actuaban solos.
+- Intenciones en Arka: «comprime…» (`files_compress`), «descomprime…» (`files_extract`), «qué hay en este zip»
+  (`files_archive_list`), «archivos grandes» (`files_large`), «archivos viejos» (`files_old`), «duplicados»
+  (`files_duplicates`), «qué ocupa espacio» (`files_storage`), «qué hay en la papelera» / «recupera de la papelera»
+  (`files_trash_list`, `files_trash_restore`), «vacía la papelera» (`files_trash_empty`), «mis favoritos»
+  (`files_favorites`, `files_favorite_set`), «lo que me llegó por WhatsApp» (`files_search` con `source`).
+  Sin herramienta: el progreso, el aviso de extensión y el atajo son solo pantalla.
+
+**Probado** con pruebas de unidad y de pantalla (Robolectric). **No probado en un teléfono real:** la notificación de
+confirmación y su botón, el atajo «Buscar archivos», elegir varios archivos desde otra app, el permiso de notificaciones y
+la velocidad de comprimir, extraer y buscar duplicados con muchos archivos.
+
 # Filem 0.11.3: estados y errores
 
 - **Pantallas vacías que dicen qué hacer:** carpeta vacía (con «Carpeta nueva»), tipo sin archivos, Favoritos sin nada (cómo añadir), búsqueda sin resultados (con «Quitar filtros»), Reciente sin archivos o sin archivos de ese tipo (con «Todos los tipos») y Papelera vacía.
