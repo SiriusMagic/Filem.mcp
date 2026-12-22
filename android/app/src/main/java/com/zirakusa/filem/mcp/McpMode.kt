@@ -7,6 +7,7 @@ import androidx.core.content.edit
 import com.zirakusa.filem.BuildConfig
 import android.os.Environment
 import com.zirakusa.filem.data.FileStore
+import com.zirakusa.filem.data.Prefs
 
 /**
  * This app's tools for Arka (Gateway Hub), answered on the phone over Android IPC only (FAMILIA.md §3): no server, port,
@@ -28,7 +29,16 @@ object McpMode {
         // The old Modo MCP kept a hub token, the relay key and the device id here: gone with it.
         p.edit { listOf("arka", "relay", "device", "redirect", "tokens", "enabled").forEach(::remove) }
         if (store == null) store = { FileStore(Environment.getExternalStorageDirectory()) }
+        val favorites = Prefs(app)
+        phone = object : Phone {
+            override fun favorites() = favorites.starred()
+            override fun setFavorite(path: String, on: Boolean) = favorites.setStarred(path, on)
+            override fun ask(confirm: Confirm) = ConfirmAsk.post(app, confirm)
+        }
     }
+
+    /** Favourites and asking the person on this phone (notifications). */
+    private var phone: Phone = Phone.None
 
     /** The storage the tools see; tests give a temporary folder. */
     internal var store: (() -> FileStore)? = null
@@ -39,7 +49,7 @@ object McpMode {
     fun local(body: String): String? {
         val d = store ?: return null
         return kotlinx.coroutines.runBlocking {
-            McpHandler({ listOf(token) }, d, BuildConfig.VERSION_NAME, onChanged = { changed() }).handle("POST", "/mcp", mapOf("Authorization" to "Bearer ${token.secret}"), emptyMap(), body).body
+            McpHandler({ listOf(token) }, d, BuildConfig.VERSION_NAME, onChanged = { changed() }, phone = { phone }).handle("POST", "/mcp", mapOf("Authorization" to "Bearer ${token.secret}"), emptyMap(), body).body
         }
     }
 

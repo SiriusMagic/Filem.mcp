@@ -131,4 +131,67 @@
     <string name="name_reserved">“.” and “..” can\'t be used as a name.</string>
     <string name="name_bad_character">The name can\'t have / or \\ or invisible characters.</string>
     <string name="name_taken">Something with that name is already in this folder.</string>
+    <!-- 1.0: Arka asks on the phone -->
+    <string name="channel_arka">Arka\'s requests</string>
+    <string name="confirm">Confirm</string>
+    <plurals name="confirm_trash_title"><item quantity="one">Arka wants to move %1$d item to the trash</item><item quantity="other">Arka wants to move %1$d items to the trash</item></plurals>
+    <plurals name="confirm_move_title"><item quantity="one">Arka wants to move %1$d item</item><item quantity="other">Arka wants to move %1$d items</item></plurals>
+    <string name="confirm_empty_title">Arka wants to empty the trash</string>
+    <string name="confirm_move_to">To: %1$s</string>
+    <string name="confirm_note">It only happens if you tap “Confirm”.</string>
+    <string name="confirm_forever">It will be deleted for good. It only happens if you tap “Confirm”.</string>
+    <!-- 1.0: storage and «Liberar espacio» -->
+    <string name="storage">Storage</string>
+    <string name="storage_free">Free</string>
+    <string name="storage_other">Apps, system and other</string>
+    <string name="free_up">Free up space</string>
+    <string name="clean_large">Large files</string>
+    <string name="clean_large_sub">%1$d MB or more</string>
+    <string name="clean_old">Old files</string>
+    <plurals name="clean_old_sub"><item quantity="one">Not changed in %1$d day</item><item quantity="other">Not changed in %1$d days</item></plurals>
+    <string name="clean_dupes">Duplicates</string>
+    <string name="clean_dupes_sub">Same content, checked file by file</string>
+    <plurals name="clean_count"><item quantity="one">%2$s · %1$d file</item><item quantity="other">%2$s · %1$d files</item></plurals>
+    <string name="clean_hint">Nothing is deleted here: what you mark goes to the trash and you can restore it for 30 days.</string>
+    <string name="dupes_hint">At least one copy of each group always stays.</string>
+    <plurals name="dupes_group"><item quantity="one">%1$d copy of %2$s</item><item quantity="other">%1$d copies of %2$s</item></plurals>
+    <string name="dupes_extras">Mark extra copies</string>
+    <string name="clean_none">Nothing to clean here</string>
+    <string name="clean_none_text">No files match this.</string>
+    <plurals name="trash_selected"><item quantity="one">To the trash (%1$d · %2$s)</item><item quantity="other">To the trash (%1$d · %2$s)</item></plurals>
+    <string name="mb_choice">%1$d MB</string>
+    <plurals name="days_choice"><item quantity="one">%1$d day</item><item quantity="other">%1$d days</item></plurals>
+    <!-- 1.0: ZIP -->
+    <string name="compress">Compress</string>
+    <string name="compress_title">Compress to ZIP</string>
+    <string name="archive_many">Files</string>
+    <string name="extract_here">Extract here</string>
+    <string name="view_contents">View contents</string>
+    <string name="extract">Extract</string>
+    <string name="extracted_to">Extracted to “%1$s”</string>
+    <string name="archive_empty">This ZIP is empty</string>
+    <string name="archive_empty_text">It has no files or folders inside.</string>
+    <string name="archive_failed">This ZIP could not be opened</string>
+    <string name="archive_failed_text">It may be damaged, protected with a password or not a ZIP.</string>
+    <plurals name="archive_unsafe"><item quantity="one">%1$d entry won\'t be extracted: its path leaves the folder.</item><item quantity="other">%1$d entries won\'t be extracted: their paths leave the folder.</item></plurals>
+    <string name="job_working">Working…</string>
+    <string name="job_progress">%1$d of %2$d · %3$s</string>
+    <!-- 1.0: rename, trash, received, pick -->
+    <string name="rename_ext_title">Change the extension?</string>
+    <string name="rename_ext_text">If you change “%1$s” to “%2$s”, the file may stop opening.</string>
+    <string name="rename_ext_ok">Change</string>
+    <string name="no_extension">no extension</string>
+    <string name="name_hidden">A name that starts with a dot is hidden.</string>
+    <string name="restored_as">Something already had that name: restored as “%1$s”</string>
+    <string name="trash_search">Search the trash</string>
+    <plurals name="trash_days_left"><item quantity="one">%1$d day left</item><item quantity="other">%1$d days left</item></plurals>
+    <string name="trash_no_match">Nothing in the trash with that name</string>
+    <string name="source_all">All</string>
+    <string name="source_whatsapp">WhatsApp</string>
+    <string name="source_telegram">Telegram</string>
+    <string name="source_bluetooth">Bluetooth</string>
+    <string name="source_downloads">Downloads</string>
+    <string name="pick_done">Choose</string>
+    <string name="shortcut_search_short">Search</string>
+    <string name="shortcut_search_long">Search files</string>
 </resources>

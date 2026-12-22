@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «Buscar archivos» on a long press of Filem's icon: opens Filem straight in Buscar. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="search" android:enabled="true" android:icon="@drawable/ic_shortcut_search"
+        android:shortcutShortLabel="@string/shortcut_search_short" android:shortcutLongLabel="@string/shortcut_search_long">
+        <intent android:action="com.zirakusa.filem.action.SEARCH" android:targetPackage="com.zirakusa.filem"
+            android:targetClass="com.zirakusa.filem.MainActivity" />
+    </shortcut>
+</shortcuts>

@@ -16,7 +16,7 @@ data class Reply(val status: Int, val body: String, val contentType: String = "a
  * token; bodies over 1 MiB are refused.
  */
 class McpHandler(private val tokens: () -> List<Token>, private val store: () -> FileStore, private val version: String,
-    private val onChanged: () -> Unit = {}, private val now: () -> Long = System::currentTimeMillis) {
+    private val onChanged: () -> Unit = {}, private val now: () -> Long = System::currentTimeMillis, private val phone: () -> Phone = { Phone.None }) {
     private val window = HashMap<String, Pair<Long, Int>>()
 
     suspend fun handle(method: String, path: String, headers: Map<String, String>, query: Map<String, String>, body: String): Reply {
@@ -48,14 +48,18 @@ class McpHandler(private val tokens: () -> List<Token>, private val store: () ->
                 .put("instructions", "The files of the user's phone (internal storage). Paths are relative to the storage " +
                     "root, like 'Download/report.pdf'; '' is the root. files_list opens a folder, files_search finds by name and " +
                     "category, files_info describes one item, files_storage shows free space and categories, files_recent the " +
-                    "newest files, files_read_text reads a small text file. Errors carry a code (structuredContent.error.code). " +
+                    "newest files, files_read_text reads a small text file, files_archive_list looks inside a .zip, files_large, " +
+                    "files_old and files_duplicates find what takes space, files_trash_list shows the trash and files_favorites the " +
+                    "starred items. Errors carry a code (structuredContent.error.code). " +
                     if (token.access == Access.READ) "This token is read-only." else "files_create_folder, files_rename, files_copy, " +
-                        "files_move and files_trash (to Filem's trash, restorable for 30 days) change them; nothing is deleted for good.")
+                        "files_compress, files_extract (never overwrite), files_trash_restore and files_favorite_set change them. " +
+                        "files_trash, files_move and files_trash_empty only ASK: the person confirms in a notification on the " +
+                        "phone (CANNOT_ASK when notifications are off). Nothing is deleted for good without the person.")
                 .put("_meta", JSONObject().put(TOKEN_META, JSONObject().put("name", token.name).put("kind", "redirect").put("mode", token.access.key)))
             "ping" -> JSONObject()
             "tools/list" -> JSONObject().put("tools", JSONArray(FileTools.available(token.access).map {
                 JSONObject().put("name", it.name).put("description", it.description).put("inputSchema", it.schema)
-                    .put("annotations", JSONObject().put("readOnlyHint", !it.write).put("destructiveHint", it.name == "files_trash"))
+                    .put("annotations", JSONObject().put("readOnlyHint", !it.write).put("destructiveHint", it.name in FileTools.ASKING))
             }))
             "tools/call" -> call(params, token)
             "resources/list" -> JSONObject().put("resources", JSONArray())
@@ -67,8 +71,8 @@ class McpHandler(private val tokens: () -> List<Token>, private val store: () ->
     }
 
     private suspend fun call(params: JSONObject, token: Token): JSONObject = try {
-        val out = FileTools.call(params.optString("name"), params.optJSONObject("arguments") ?: JSONObject(), token.access, store())
-        if (FileTools.tools.firstOrNull { it.name == params.optString("name") }?.write == true) onChanged()
+        val out = FileTools.call(params.optString("name"), params.optJSONObject("arguments") ?: JSONObject(), token.access, store(), phone())
+        if (FileTools.tools.firstOrNull { it.name == params.optString("name") }?.write == true && params.optString("name") !in FileTools.ASKING) onChanged()
         JSONObject().put("content", JSONArray().put(JSONObject().put("type", "text").put("text", out.toString()))).put("structuredContent", out)
     } catch (failure: FileFailure) {
         val error = JSONObject().put("error", JSONObject().put("code", failure.code).put("message", failure.message))

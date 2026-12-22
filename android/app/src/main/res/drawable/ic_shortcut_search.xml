@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «Buscar archivos» shortcut: a magnifier on Filem's green circle. Drawn for Filem. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="#FF0D5A2E" android:pathData="M24,0a24,24 0,1 1,0 48a24,24 0,1 1,0 -48z" />
+    <path android:fillColor="#FFA8F0C0" android:pathData="M27.5,26h-0.8l-0.3,-0.3c1,-1.1 1.6,-2.6 1.6,-4.2 0,-3.6 -2.9,-6.5 -6.5,-6.5s-6.5,2.9 -6.5,6.5 2.9,6.5 6.5,6.5c1.6,0 3.1,-0.6 4.2,-1.6l0.3,0.3v0.8l5,5 1.5,-1.5 -5,-5zM21.5,26c-2.5,0 -4.5,-2 -4.5,-4.5s2,-4.5 4.5,-4.5 4.5,2 4.5,4.5 -2,4.5 -4.5,4.5z" />
+</vector>

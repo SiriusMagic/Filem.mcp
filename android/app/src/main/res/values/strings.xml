@@ -131,4 +131,67 @@
     <string name="name_reserved">«.» y «..» no se pueden usar como nombre.</string>
     <string name="name_bad_character">El nombre no puede llevar / ni \\ ni caracteres invisibles.</string>
     <string name="name_taken">Ya hay algo con ese nombre en esta carpeta.</string>
+    <!-- 1.0: Arka asks on the phone -->
+    <string name="channel_arka">Peticiones de Arka</string>
+    <string name="confirm">Confirmar</string>
+    <plurals name="confirm_trash_title"><item quantity="one">Arka quiere mover %1$d elemento a la Papelera</item><item quantity="many">Arka quiere mover %1$d elementos a la Papelera</item><item quantity="other">Arka quiere mover %1$d elementos a la Papelera</item></plurals>
+    <plurals name="confirm_move_title"><item quantity="one">Arka quiere mover %1$d elemento</item><item quantity="many">Arka quiere mover %1$d elementos</item><item quantity="other">Arka quiere mover %1$d elementos</item></plurals>
+    <string name="confirm_empty_title">Arka quiere vaciar la Papelera</string>
+    <string name="confirm_move_to">A: %1$s</string>
+    <string name="confirm_note">Solo pasa si tocas «Confirmar».</string>
+    <string name="confirm_forever">Se borrará para siempre. Solo pasa si tocas «Confirmar».</string>
+    <!-- 1.0: storage and «Liberar espacio» -->
+    <string name="storage">Almacenamiento</string>
+    <string name="storage_free">Libre</string>
+    <string name="storage_other">Apps, sistema y otros</string>
+    <string name="free_up">Liberar espacio</string>
+    <string name="clean_large">Archivos grandes</string>
+    <string name="clean_large_sub">De %1$d MB o más</string>
+    <string name="clean_old">Archivos antiguos</string>
+    <plurals name="clean_old_sub"><item quantity="one">Sin cambios en %1$d día</item><item quantity="many">Sin cambios en %1$d días</item><item quantity="other">Sin cambios en %1$d días</item></plurals>
+    <string name="clean_dupes">Duplicados</string>
+    <string name="clean_dupes_sub">Mismo contenido, comprobado archivo por archivo</string>
+    <plurals name="clean_count"><item quantity="one">%2$s · %1$d archivo</item><item quantity="many">%2$s · %1$d archivos</item><item quantity="other">%2$s · %1$d archivos</item></plurals>
+    <string name="clean_hint">Aquí nada se borra: lo que marques va a la Papelera y puedes restaurarlo durante 30 días.</string>
+    <string name="dupes_hint">Siempre queda al menos una copia de cada grupo.</string>
+    <plurals name="dupes_group"><item quantity="one">%1$d copia de %2$s</item><item quantity="many">%1$d copias de %2$s</item><item quantity="other">%1$d copias de %2$s</item></plurals>
+    <string name="dupes_extras">Marcar copias extra</string>
+    <string name="clean_none">Nada que limpiar aquí</string>
+    <string name="clean_none_text">No hay archivos que cumplan esta condición.</string>
+    <plurals name="trash_selected"><item quantity="one">A la Papelera (%1$d · %2$s)</item><item quantity="many">A la Papelera (%1$d · %2$s)</item><item quantity="other">A la Papelera (%1$d · %2$s)</item></plurals>
+    <string name="mb_choice">%1$d MB</string>
+    <plurals name="days_choice"><item quantity="one">%1$d día</item><item quantity="many">%1$d días</item><item quantity="other">%1$d días</item></plurals>
+    <!-- 1.0: ZIP -->
+    <string name="compress">Comprimir</string>
+    <string name="compress_title">Comprimir en ZIP</string>
+    <string name="archive_many">Archivos</string>
+    <string name="extract_here">Extraer aquí</string>
+    <string name="view_contents">Ver contenido</string>
+    <string name="extract">Extraer</string>
+    <string name="extracted_to">Extraído en «%1$s»</string>
+    <string name="archive_empty">Este ZIP está vacío</string>
+    <string name="archive_empty_text">No tiene archivos ni carpetas dentro.</string>
+    <string name="archive_failed">No se pudo abrir este ZIP</string>
+    <string name="archive_failed_text">Puede estar dañado, cifrado con contraseña o no ser un ZIP.</string>
+    <plurals name="archive_unsafe"><item quantity="one">%1$d entrada no se extraerá: su ruta sale de la carpeta.</item><item quantity="many">%1$d entradas no se extraerán: sus rutas salen de la carpeta.</item><item quantity="other">%1$d entradas no se extraerán: sus rutas salen de la carpeta.</item></plurals>
+    <string name="job_working">Trabajando…</string>
+    <string name="job_progress">%1$d de %2$d · %3$s</string>
+    <!-- 1.0: rename, trash, received, pick -->
+    <string name="rename_ext_title">¿Cambiar la extensión?</string>
+    <string name="rename_ext_text">Si cambias «%1$s» por «%2$s», puede que el archivo deje de abrirse.</string>
+    <string name="rename_ext_ok">Cambiar</string>
+    <string name="no_extension">sin extensión</string>
+    <string name="name_hidden">Un nombre que empieza por punto queda oculto.</string>
+    <string name="restored_as">Ya había otro con ese nombre: se restauró como «%1$s»</string>
+    <string name="trash_search">Buscar en la Papelera</string>
+    <plurals name="trash_days_left"><item quantity="one">queda %1$d día</item><item quantity="many">quedan %1$d días</item><item quantity="other">quedan %1$d días</item></plurals>
+    <string name="trash_no_match">Nada en la Papelera con ese nombre</string>
+    <string name="source_all">Todo</string>
+    <string name="source_whatsapp">WhatsApp</string>
+    <string name="source_telegram">Telegram</string>
+    <string name="source_bluetooth">Bluetooth</string>
+    <string name="source_downloads">Descargas</string>
+    <string name="pick_done">Elegir</string>
+    <string name="shortcut_search_short">Buscar</string>
+    <string name="shortcut_search_long">Buscar archivos</string>
 </resources>
