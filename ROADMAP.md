@@ -10,3 +10,6 @@
 - Guardar estados de apps de mensajería: lee una carpeta oculta de otra app; queda fuera por privacidad.
 - Arrastrar y soltar entre ventanas; widget de recientes (hoy, la tarjeta de Inicio).
 - Limpieza de «basura», sonido al borrar y conexión con el PC: dependen de servicios del fabricante; sin alternativa local.
+- Guía para insertar la tarjeta SD: va con la tarjeta SD (hoy Filem solo ve el almacenamiento interno).
+- Rechazar archivos de más de 4 GB hacia una memoria FAT32: solo hace falta con SD o USB; el almacenamiento interno no es FAT32.
+- Renombrar «.ogg1» a «.ogg» al pegar: es un archivo temporal de la grabadora de otro fabricante; sin un caso real en Filem, no se toca el nombre de nada al pegar.

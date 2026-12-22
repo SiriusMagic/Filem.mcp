@@ -3,6 +3,9 @@ package com.zirakusa.filem
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -283,5 +286,22 @@ class ScreenshotsTest {
         compose.onNodeWithText("notas.txt").assertExists()
         compose.onNodeWithText("quedan 30 días", substring = true).assertExists()
         compose.onRoot().captureRoboImage("build/screenshots/filem-trash-search.png")
+    }
+
+    /** ⋮ › «Mover a la papelera» asks first, like the selection bar; «Cancelar» keeps the file. */
+    @Test fun trashFromTheItemMenuAsksFirst() {
+        val state = state()
+        compose.setContent { FilemTheme { FilemApp(state, actions) {} } }
+        compose.runOnIdle { state.go(Screen.Browse("Music")) }
+        fun menu() = compose.onAllNodesWithContentDescription("Más opciones")[1].performClick()
+        menu(); compose.onNodeWithText("Mover a la papelera").performClick()
+        compose.onNodeWithText("¿Mover 1 elemento a la papelera?").assertExists()
+        assertTrue(File(state.store.root, "Music/cancion.mp3").exists())
+        compose.onNodeWithText("Cancelar").performClick()
+        assertTrue(File(state.store.root, "Music/cancion.mp3").exists())
+        menu(); compose.onNodeWithText("Mover a la papelera").performClick()
+        compose.onAllNodesWithText("Mover a la papelera").onLast().performClick()
+        assertFalse(File(state.store.root, "Music/cancion.mp3").exists())
+        assertEquals(listOf("cancion.mp3"), state.store.trashed().map { it.name })
     }
 }

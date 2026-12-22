@@ -27,7 +27,7 @@ object ZipRules {
         if (unified.startsWith("/") || Regex("^[A-Za-z]:").containsMatchIn(unified)) return null
         val parts = unified.split('/').filter { it.isNotEmpty() && it != "." }
         if (parts.isEmpty() || parts.any { it == ".." }) return null
-        val clean = parts.map { part -> BAD.replace(part, "_").trim().ifEmpty { "_" }.take(FileRules.NAME_MAX) }
+        val clean = parts.map { part -> BAD.replace(part, "_").trim().ifEmpty { "_" }.let(FileRules::fitName) }
         if (clean.any { it == ".." || it == "." }) return null
         return clean.joinToString("/")
     }

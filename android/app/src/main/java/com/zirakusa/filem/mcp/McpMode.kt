@@ -37,6 +37,11 @@ object McpMode {
         }
     }
 
+    /** One handler for every IPC call, so its 120-a-minute window holds across calls (a new one each time would reset it). */
+    internal val handler by lazy {
+        McpHandler({ listOf(token) }, { store!!.invoke() }, BuildConfig.VERSION_NAME, onChanged = { changed() }, phone = { phone })
+    }
+
     /** Favourites and asking the person on this phone (notifications). */
     private var phone: Phone = Phone.None
 
@@ -47,9 +52,9 @@ object McpMode {
 
     /** One JSON-RPC request from Arka (through [HubLinkProvider]). Null before [load]. */
     fun local(body: String): String? {
-        val d = store ?: return null
+        if (store == null) return null
         return kotlinx.coroutines.runBlocking {
-            McpHandler({ listOf(token) }, d, BuildConfig.VERSION_NAME, onChanged = { changed() }, phone = { phone }).handle("POST", "/mcp", mapOf("Authorization" to "Bearer ${token.secret}"), emptyMap(), body).body
+            handler.handle("POST", "/mcp", mapOf("Authorization" to "Bearer ${token.secret}"), emptyMap(), body).body
         }
     }
 

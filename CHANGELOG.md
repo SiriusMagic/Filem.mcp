@@ -19,7 +19,8 @@
 - **Almacenamiento y «Liberar espacio»** (Navegador › Ubicación): barra con lo que ocupa cada tipo, «Apps, sistema y otros»
   y lo libre; y tres listas que **solo leen**: **Archivos grandes** (50 MB por defecto; 10/50/100/500), **Archivos antiguos**
   (sin cambios en 45 días por defecto; 30/45/90/180/365; fotos, videos, audio, documentos y APK) y **Duplicados** (mismo
-  tamaño y mismo SHA-256: compara el contenido, nunca solo el nombre). Lo que marques va **a la Papelera** tras confirmar,
+  tamaño y mismo SHA-256: compara el contenido, nunca solo el nombre; a propósito incluye también las fotos, que es donde
+  más copias suele haber). Lo que marques va **a la Papelera** tras confirmar,
   nunca se borra directamente. En Duplicados, «Marcar copias extra» deja la más nueva de cada grupo y no se puede marcar la
   última copia.
 - **Papelera:** buscar dentro, y cuántos días le quedan a cada elemento. Restaurar nunca reemplaza: si el nombre está
@@ -30,6 +31,8 @@
 - **Elegir archivo para otras apps:** si la app pide varios, se marcan con pulsación larga y «Elegir» los devuelve.
 - **Permiso nuevo: notificaciones** (Android 13+, se pide una vez). Solo para las preguntas de Arka; sin él, Arka recibe
   `CANNOT_ASK` y no pasa nada. No hay permisos amplios nuevos (el acceso a todos los archivos ya lo tenía Filem) ni internet.
+- **Nombres de hasta 255 bytes** (no letras): una «é» cuenta dos y un emoji cuatro, como cuenta el almacenamiento.
+- **Mover a la papelera desde ⋮** ahora pregunta antes, igual que la barra de selección.
 - **Licencia** Apache 2.0 (`LICENSE`), y política de privacidad y licencias propias de Filem en `assets/familia`.
 
 **Herramientas para Arka (MCP):**
@@ -39,7 +42,10 @@
 - Nuevas de escritura (nunca sobrescriben): `files_compress`, `files_extract`, `files_trash_restore`, `files_favorite_set`.
 - **Preguntan en el teléfono:** `files_trash` (ahora también `paths`, hasta 50), `files_move` y la nueva `files_trash_empty`
   solo publican una notificación «Arka quiere…» con «Confirmar» (receptor no exportado, PendingIntent inmutable; la
-  pregunta caduca a los 15 minutos y se usa una vez). Antes `files_trash` y `files_move` actuaban solos.
+  pregunta caduca a los 15 minutos y se usa una vez). La notificación muestra la ruta de cada elemento (acortada por el
+  principio), así dos archivos con el mismo nombre se distinguen. Antes `files_trash` y `files_move` actuaban solos.
+- El límite de 120 llamadas por minuto ahora también vale por IPC: antes cada llamada de Arka creaba un manejador nuevo y
+  el contador empezaba de cero; ahora hay uno solo.
 - Intenciones en Arka: «comprime…» (`files_compress`), «descomprime…» (`files_extract`), «qué hay en este zip»
   (`files_archive_list`), «archivos grandes» (`files_large`), «archivos viejos» (`files_old`), «duplicados»
   (`files_duplicates`), «qué ocupa espacio» (`files_storage`), «qué hay en la papelera» / «recupera de la papelera»

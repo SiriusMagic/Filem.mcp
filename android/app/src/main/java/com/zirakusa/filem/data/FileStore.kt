@@ -146,7 +146,11 @@ class FileStore(val root: File, private val now: () -> Long = System::currentTim
             val target = File(dest, FileRules.uniqueName(source.name) { File(dest, it).exists() })
             try {
                 if (!move || !source.renameTo(target)) {
-                    if (move) progress.totalBytes += source.walkTopDown().filter { it.isFile }.sumOf { it.length() }
+                    if (move) {
+                        val size = source.walkTopDown().filter { it.isFile }.sumOf { it.length() }
+                        if (size > dest.freeSpace) throw FileFailure("NO_SPACE", "Not enough free space in «$to».")
+                        progress.totalBytes += size
+                    }
                     copyTree(source, target, progress, move)
                 }
             } catch (e: IOException) { throw FileFailure("IO_ERROR", e.message ?: "Could not copy «${source.name}».") }

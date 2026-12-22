@@ -75,4 +75,20 @@ class ConfirmAskTest {
         asks.add(fresh)
         assertEquals(listOf("a.jpg"), asks.take(fresh.id)!!.names)
     }
+
+    /** Every [PendingAsks] on the same file shares one lock: questions added from many threads are all kept. */
+    @Test fun manyQuestionsAtOnceAreAllKept() {
+        val file = File(tmp.root, "shared.json")
+        val made = java.util.Collections.synchronizedList(mutableListOf<Confirm>())
+        (1..8).map { Thread { repeat(15) { trash("DCIM/a.jpg").also { made += it; PendingAsks(file).add(it) } } } }
+            .onEach { it.start() }.forEach { it.join() }
+        assertEquals(120, made.size)
+        made.forEach { assertEquals(it.id, PendingAsks(file).take(it.id)?.id) }
+    }
+
+    @Test fun longPathsAreShortenedFromTheStart() {
+        assertEquals("/DCIM/a.jpg", ConfirmAsk.shortPath("DCIM/a.jpg"))
+        val long = ConfirmAsk.shortPath("a/".repeat(100) + "foto.jpg")
+        assertEquals(81, long.length); assertTrue(long.startsWith("/…") && long.endsWith("/foto.jpg"))
+    }
 }

@@ -95,4 +95,15 @@ class FileRulesTest {
         assertEquals("bluetooth", FileRules.receivedSource("Bluetooth/foto.jpg"))
         assertEquals("downloads", FileRules.receivedSource("Download/a.pdf"))
     }
+
+    /** The storage counts bytes, not letters: «é» takes two, an emoji four. */
+    @Test fun namesAreLimitedTo255Bytes() {
+        assertNull(FileRules.nameProblem("a".repeat(255)))
+        assertNull(FileRules.nameProblem("é".repeat(127)))                 // 254 bytes
+        assertEquals("TOO_LONG", FileRules.nameProblem("é".repeat(128)))   // 128 letters, 256 bytes
+        assertEquals("TOO_LONG", FileRules.nameProblem("😀".repeat(64)))   // 256 bytes
+        assertEquals(127, FileRules.fitName("é".repeat(300)).length)
+        assertEquals(63 * 2, FileRules.fitName("😀".repeat(100)).length)   // never half an emoji
+        assertEquals("corto.txt", FileRules.fitName("corto.txt"))
+    }
 }

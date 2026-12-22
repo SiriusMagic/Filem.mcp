@@ -15,6 +15,19 @@ object FileRules {
         "Android/media/com.whatsapp.w4b/WhatsApp Business/Media", "WhatsApp/Media", "Bluetooth", "Download/Bluetooth",
         "Telegram", "Download/Telegram", "Pictures/Telegram", "Movies/Telegram", "Documents/Telegram")
 
+    /** [name] cut to at most [NAME_MAX] bytes of UTF-8 (the storage's limit), never in the middle of a character. */
+    fun fitName(name: String): String {
+        if (name.toByteArray(Charsets.UTF_8).size <= NAME_MAX) return name
+        val out = StringBuilder(); var bytes = 0; var i = 0
+        while (i < name.length) {
+            val cp = name.codePointAt(i); val ch = String(Character.toChars(cp))
+            val n = ch.toByteArray(Charsets.UTF_8).size
+            if (bytes + n > NAME_MAX) break
+            out.append(ch); bytes += n; i += Character.charCount(cp)
+        }
+        return out.toString()
+    }
+
     /** Where something in «Recibido» came from, by its folder: whatsapp, telegram, bluetooth or downloads (the rest). */
     fun receivedSource(path: String): String {
         val p = path.lowercase()
@@ -39,7 +52,7 @@ object FileRules {
     /** Why a new name is refused, or null when it is fine. */
     fun nameProblem(name: String): String? = when {
         name.isBlank() -> "EMPTY"
-        name.length > NAME_MAX -> "TOO_LONG"
+        name.toByteArray(Charsets.UTF_8).size > NAME_MAX -> "TOO_LONG"
         name == "." || name == ".." -> "RESERVED"
         name.any { it == '/' || it == '\\' || it == '\u0000' || it.code < 32 } -> "BAD_CHARACTER"
         name.trim() != name -> "SPACES"

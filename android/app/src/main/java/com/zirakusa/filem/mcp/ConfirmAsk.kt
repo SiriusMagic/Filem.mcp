@@ -54,15 +54,19 @@ object ConfirmAsk {
             "files_trash_empty" -> context.getString(R.string.confirm_empty_title)
             else -> res.getQuantityString(R.plurals.confirm_trash_title, c.names.size, c.names.size)
         }
-        val list = c.names.take(SHOWN).joinToString(", ") + if (c.names.size > SHOWN) "…" else ""
+        val list = c.names.take(SHOWN).joinToString("\n") { shortPath(it) } + if (c.names.size > SHOWN) "\n…" else ""
         val text = listOfNotNull(list, c.target?.let { context.getString(R.string.confirm_move_to, it) },
             context.getString(if (c.tool == "files_trash_empty") R.string.confirm_forever else R.string.confirm_note)).joinToString("\n")
         @Suppress("MissingPermission") // checked in allowed()
         manager.notify(TAG, c.id.hashCode(), NotificationCompat.Builder(context, CHANNEL).setSmallIcon(R.drawable.ic_stat_filem)
-            .setContentTitle(title).setContentText(list).setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setContentTitle(title).setContentText(list.substringBefore('\n')).setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .addAction(0, context.getString(R.string.confirm), confirm).setAutoCancel(true).build())
         return true
     }
+
+    /** "/Download/…/viaje/foto.jpg": the whole relative path (two files with one name can be told apart), at most [PATH_SHOWN] characters, the end kept. */
+    internal fun shortPath(path: String): String = "/" + if (path.length <= PATH_SHOWN) path else "…" + path.takeLast(PATH_SHOWN - 1)
+    private const val PATH_SHOWN = 80
 
     internal fun cancel(context: Context, id: String) = context.getSystemService(NotificationManager::class.java)?.cancel(TAG, id.hashCode())
 

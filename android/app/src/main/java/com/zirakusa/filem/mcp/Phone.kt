@@ -42,14 +42,14 @@ interface Phone {
  * add one). Each one is used once and expires after [TTL_MS].
  */
 class PendingAsks(private val file: File, private val now: () -> Long = System::currentTimeMillis) {
-    @Synchronized fun add(confirm: Confirm) = save(alive() + confirm)
+    fun add(confirm: Confirm) = synchronized(LOCK) { save(alive() + confirm) }
 
     /** The question [id], removed so it can never run twice; null when unknown or expired. */
-    @Synchronized fun take(id: String): Confirm? {
+    fun take(id: String): Confirm? = synchronized(LOCK) {
         val all = alive()
         val found = all.firstOrNull { it.id == id } ?: return null
         save(all - found)
-        return found
+        found
     }
 
     private fun alive(): List<Confirm> = runCatching {
@@ -62,5 +62,9 @@ class PendingAsks(private val file: File, private val now: () -> Long = System::
         file.writeText(JSONArray(list.map { it.json() }).toString())
     }
 
-    companion object { const val TTL_MS = 15 * 60_000L }
+    companion object {
+        const val TTL_MS = 15 * 60_000L
+        /** One lock for every instance: [ConfirmAsk.pending] makes a new one each time, on the same file. */
+        private val LOCK = Any()
+    }
 }

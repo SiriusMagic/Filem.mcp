@@ -131,7 +131,7 @@ class McpTest {
         File(root, "Download/b.txt").writeText("b")
         val out = ok(writer, "files_trash", JSONObject().put("paths", JSONArray().put("Download/informe.txt").put("Download/b.txt")))
         assertEquals(2, out.getInt("items")); assertFalse(out.getBoolean("done"))
-        assertEquals(listOf("informe.txt", "b.txt"), asked.last().names)
+        assertEquals(listOf("Download/informe.txt", "Download/b.txt"), asked.last().names) // paths: same names can be told apart
         assertTrue(File(root, "Download/b.txt").exists())
         confirmLast()
         assertEquals(2, FileStore(root).trashed().size)
@@ -225,5 +225,18 @@ class McpTest {
         assertEquals(1, bt.length()); assertEquals("Bluetooth/foto.jpg", bt.getJSONObject(0).getString("path"))
         assertEquals("BAD_ARGUMENT", code(reader, "files_search", JSONObject().put("category", "zips").put("source", "bluetooth")))
         assertEquals("BAD_ARGUMENT", code(reader, "files_search", JSONObject().put("category", "received").put("source", "sms")))
+    }
+
+    /** 120 calls a minute; the IPC side keeps one handler, so the window is not reset on every call. */
+    @Test fun rateLimitHolds() {
+        var clock = 0L
+        val limited = McpHandler({ listOf(reader) }, { FileStore(root) }, "0.1.0", now = { clock })
+        fun status() = runBlocking { limited.handle("POST", "/mcp", mapOf("Authorization" to "Bearer ${reader.secret}"), emptyMap(),
+            """{"jsonrpc":"2.0","id":1,"method":"ping"}""") }.status
+        repeat(McpHandler.PER_MINUTE) { assertEquals(200, status()) }
+        assertEquals(429, status())
+        clock += 60_001
+        assertEquals(200, status())
+        assertTrue(com.zirakusa.filem.mcp.McpMode.handler === com.zirakusa.filem.mcp.McpMode.handler)
     }
 }

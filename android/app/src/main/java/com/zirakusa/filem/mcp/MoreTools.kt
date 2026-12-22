@@ -66,7 +66,7 @@ object MoreTools {
             val list = one?.let { listOf(it) } ?: paths(args)
             val items = list.map { store.info(it) }
             if (items.any { it.path.isEmpty() }) throw FileFailure("BAD_PATH", "The storage itself cannot be deleted.")
-            ask(phone, "files_trash", JSONObject().put("paths", JSONArray(items.map { it.path })), items.map { it.name }, null)
+            ask(phone, "files_trash", JSONObject().put("paths", JSONArray(items.map { it.path })), items.map { it.path }, null)
         }
         "files_move" -> {
             val list = paths(args); val to = text(args, "to", PATH_MAX, required = true)!!
@@ -75,12 +75,12 @@ object MoreTools {
             val items = list.map { store.info(it) }
             if (items.any { it.isDir && FileRules.isInside(dest.path, it.path) }) throw FileFailure("INTO_ITSELF", "A folder cannot go inside itself.")
             ask(phone, "files_move", JSONObject().put("paths", JSONArray(items.map { it.path })).put("to", dest.path),
-                items.map { it.name }, "/" + dest.path)
+                items.map { it.path }, "/" + dest.path)
         }
         "files_trash_empty" -> {
             val all = store.trashed()
             if (all.isEmpty()) JSONObject().put("asked", false).put("emptied", 0)
-            else ask(phone, "files_trash_empty", JSONObject(), all.map { it.name }, null)
+            else ask(phone, "files_trash_empty", JSONObject(), all.map { it.original }, null)
         }
         "files_trash_list" -> {
             val q = text(args, "query", FileTools.QUERY_MAX).orEmpty()

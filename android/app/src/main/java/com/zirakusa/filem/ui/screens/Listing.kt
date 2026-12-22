@@ -14,6 +14,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.zirakusa.filem.R
@@ -39,6 +40,7 @@ import com.zirakusa.familia.ui.FamiliaSkeletonList
     var renaming by remember { mutableStateOf<FileItem?>(null) }
     var info by remember { mutableStateOf<FileItem?>(null) }
     var compressing by remember { mutableStateOf<FileItem?>(null) }
+    var trashing by remember { mutableStateOf<FileItem?>(null) }
     /** «Cambiar nombre» that changes the extension: the item and the new name, waiting for «Cambiar». */
     var extension by remember { mutableStateOf<Pair<FileItem, String>?>(null) }
     val selecting = state.selection.isNotEmpty()
@@ -68,7 +70,7 @@ import com.zirakusa.familia.ui.FamiliaSkeletonList
         item { header() }
         items(state.shown, key = { it.path }) { item ->
             FileRow(item, state.store.root, item.path in state.selection, selecting, { click(item) }, { state.toggle(item) }) {
-                ItemMenu(item, state, actions, onRename = { renaming = item }, onInfo = { info = item }, onCompress = { compressing = item })
+                ItemMenu(item, state, actions, onRename = { renaming = item }, onInfo = { info = item }, onCompress = { compressing = item }, onTrash = { trashing = item })
             }
         }
     }
@@ -86,6 +88,10 @@ import com.zirakusa.familia.ui.FamiliaSkeletonList
     }
     compressing?.let { item -> CompressDialog(listOf(item.name), { compressing = null }) { state.compress(listOf(item.path), it); compressing = null } }
     info?.let { InfoDialog(it) { info = null } }
+    trashing?.let { item ->
+        ConfirmDialog(pluralStringResource(R.plurals.trash_title, 1, 1), stringResource(R.string.trash_text),
+            stringResource(R.string.move_to_trash), { trashing = null }) { state.trashSelected(listOf(item.path)); trashing = null }
+    }
 }
 
 /** An empty folder: what goes here and, where a folder can be made, the button for it. */
@@ -94,7 +100,7 @@ import com.zirakusa.familia.ui.FamiliaSkeletonList
     actionLabel = stringResource(R.string.new_folder).takeIf { onNewFolder != null }, onAction = onNewFolder)
 
 @Composable private fun ItemMenu(item: FileItem, state: FilesState, actions: Actions, onRename: () -> Unit, onInfo: () -> Unit,
-    onCompress: () -> Unit) {
+    onCompress: () -> Unit, onTrash: () -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
         IconButton({ open = true }) { Icon(Icons.Outlined.MoreVert, stringResource(R.string.more_options), tint = FilemColors.Text) }
@@ -113,7 +119,7 @@ import com.zirakusa.familia.ui.FamiliaSkeletonList
                 entry(R.string.extract_here) { state.extract(item.path) }
             }
             entry(R.string.details, onInfo)
-            entry(R.string.move_to_trash) { state.trashSelected(listOf(item.path)) }
+            entry(R.string.move_to_trash, onTrash) // asks first, like the selection bar
         }
     }
 }
