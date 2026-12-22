@@ -93,4 +93,32 @@ class FileStoreTest {
         assertEquals(listOf("DCIM/otra.jpg"), store.recent(10).map { it.path }.filter { it.startsWith("DCIM") })
         assertTrue(store.recent(10, sinceMs = 10_000).none { it.path == "DCIM/otra.jpg" })
     }
+
+    @Test fun transferCountsKeepsDatesAndNeverOverwrites() {
+        file("A/uno.txt", "12345").setLastModified(86_400_000L * 100)
+        file("B/uno.txt", "otro")
+        val p = com.zirakusa.filem.data.Progress()
+        store.transfer(listOf("A/uno.txt"), "B", move = false, progress = p)
+        assertEquals(5L, p.bytes); assertEquals(1, p.items)
+        assertEquals("otro", File(root, "B/uno.txt").readText())
+        assertEquals("12345", File(root, "B/uno (1).txt").readText())
+        assertEquals(86_400_000L * 100, File(root, "B/uno (1).txt").lastModified())
+        val cancelled = com.zirakusa.filem.data.Progress().apply { cancelled = true }
+        assertEquals("CANCELLED", assertThrows(FileFailure::class.java) { store.transfer(listOf("A/uno.txt"), "B", move = false, progress = cancelled) }.code)
+        assertTrue(File(root, "A/uno.txt").exists())
+    }
+
+    @Test fun restoreNeverReplacesAndCountsDays() {
+        file("Docs/a.txt", "viejo")
+        val entry = store.trash("Docs/a.txt")
+        file("Docs/a.txt", "nuevo")
+        assertEquals(30, store.daysLeft(entry))
+        clock += 10 * 86_400_000L
+        assertEquals(20, store.daysLeft(entry))
+        assertEquals("a (1).txt", store.restore(entry.id).name)
+        assertEquals("nuevo", File(root, "Docs/a.txt").readText())
+        assertEquals("viejo", File(root, "Docs/a (1).txt").readText())
+        file("x/1.txt"); file("x/2.txt")
+        assertEquals(2, store.trashAll(listOf("x/1.txt", "x/2.txt")).map { it.id }.toSet().size)
+    }
 }

@@ -8,12 +8,33 @@ object FileRules {
     const val NAME_MAX = 255
     /** Filem's own hidden folder on the storage (the trash lives here); never listed, never reachable by MCP. */
     const val APP_DIR = ".filem"
-    const val HISTORY_MAX = 10
+    const val HISTORY_MAX = 20
 
     /** Where the phone keeps what it receives (WhatsApp, Bluetooth, Telegram…), besides Download. */
     val RECEIVED_FOLDERS = listOf("Download", "Android/media/com.whatsapp/WhatsApp/Media",
         "Android/media/com.whatsapp.w4b/WhatsApp Business/Media", "WhatsApp/Media", "Bluetooth", "Download/Bluetooth",
         "Telegram", "Download/Telegram", "Pictures/Telegram", "Movies/Telegram", "Documents/Telegram")
+
+    /** Where something in «Recibido» came from, by its folder: whatsapp, telegram, bluetooth or downloads (the rest). */
+    fun receivedSource(path: String): String {
+        val p = path.lowercase()
+        return when {
+            "whatsapp" in p -> "whatsapp"
+            "telegram" in p -> "telegram"
+            "bluetooth" in p -> "bluetooth"
+            else -> "downloads"
+        }
+    }
+    val RECEIVED_SOURCES = listOf("whatsapp", "telegram", "bluetooth", "downloads")
+
+    /** «Cambiar nombre» asks first when the extension changes ("a.pdf" → "a.txt" or "a"): the file may stop opening. */
+    fun extensionChanged(old: String, new: String): Boolean {
+        fun ext(n: String) = n.trim().substringAfterLast('.', "").takeIf { n.trim().lastIndexOf('.') > 0 }.orEmpty().lowercase()
+        return ext(old) != ext(new)
+    }
+
+    /** A name that starts with a dot is hidden (Filem and most apps don't show it unless asked). */
+    fun hiddenName(name: String) = name.trim().startsWith(".") && name.trim() != "." && name.trim() != ".."
 
     /** Why a new name is refused, or null when it is fine. */
     fun nameProblem(name: String): String? = when {

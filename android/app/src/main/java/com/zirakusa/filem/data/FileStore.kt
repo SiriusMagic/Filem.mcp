@@ -17,6 +17,7 @@ data class TrashEntry(val id: String, val name: String, val original: String, va
  * `.filem/trash` on the same storage (a rename, instant); the trash is emptied after 30 days.
  */
 class FileStore(val root: File, private val now: () -> Long = System::currentTimeMillis) {
+    companion object { const val TRASH_DAYS = 30 }
     private val trashDir get() = File(root, "${FileRules.APP_DIR}/trash")
     private val trashIndex get() = File(root, "${FileRules.APP_DIR}/trash.json")
     var showHidden = false
@@ -29,7 +30,7 @@ class FileStore(val root: File, private val now: () -> Long = System::currentTim
         return f
     }
 
-    private fun relative(f: File) = f.canonicalPath.removePrefix(root.canonicalPath).trimStart('/')
+    internal fun relative(f: File) = f.canonicalPath.removePrefix(root.canonicalPath).trimStart('/')
     fun item(f: File) = FileItem(relative(f), f.name, f.isDirectory, if (f.isDirectory) 0 else f.length(), f.lastModified(),
         if (f.isDirectory) visibleChildren(f).size else 0)
     private fun visibleChildren(dir: File) = dir.listFiles().orEmpty().filter {
@@ -120,23 +121,64 @@ class FileStore(val root: File, private val now: () -> Long = System::currentTim
         return item(target)
     }
 
-    /** Copies or moves into folder [to]; a taken name gets " (1)". Returns the new items. */
-    fun transfer(paths: List<String>, to: String, move: Boolean): List<FileItem> {
+    /**
+     * Copies or moves into folder [to]; a taken name gets " (1)", nothing is overwritten. Before starting, the free space
+     * of [to] must hold what has to be copied. A move on the same storage is a rename; otherwise each file is copied
+     * (keeping its date) and its original removed only after that copy worked. [progress] counts the bytes and can
+     * cancel: what is done stays. Returns the new items.
+     */
+    fun transfer(paths: List<String>, to: String, move: Boolean, progress: Progress = Progress()): List<FileItem> {
         val dest = file(to)
         if (!dest.isDirectory) throw notFound(to)
-        return paths.map { path ->
+        val sources = paths.map { path ->
             val source = existing(path)
             if (source == root) throw FileFailure("BAD_PATH", "The storage itself cannot be copied or moved.")
             if (source.isDirectory && FileRules.isInside(relative(dest), relative(source)))
                 throw FileFailure("INTO_ITSELF", "A folder cannot go inside itself.")
-            if (move && source.parentFile?.canonicalPath == dest.canonicalPath) return@map item(source)
+            source
+        }
+        val needed = if (move) 0L else sources.sumOf { s -> s.walkTopDown().filter { it.isFile }.sumOf { it.length() } }
+        if (needed > dest.freeSpace) throw FileFailure("NO_SPACE", "Not enough free space in «$to».")
+        progress.totalItems = sources.size; progress.totalBytes = needed
+        return sources.map { source ->
+            progress.check()
+            if (move && source.parentFile?.canonicalPath == dest.canonicalPath) return@map item(source).also { progress.items++ }
             val target = File(dest, FileRules.uniqueName(source.name) { File(dest, it).exists() })
             try {
-                if (move) { if (!source.renameTo(target)) { source.copyRecursively(target); source.deleteRecursively() } }
-                else source.copyRecursively(target)
+                if (!move || !source.renameTo(target)) {
+                    if (move) progress.totalBytes += source.walkTopDown().filter { it.isFile }.sumOf { it.length() }
+                    copyTree(source, target, progress, move)
+                }
             } catch (e: IOException) { throw FileFailure("IO_ERROR", e.message ?: "Could not copy «${source.name}».") }
+            progress.items++
             item(target)
         }
+    }
+
+    /** Copies one file or folder; with [removeAfter], each original file goes once its copy is complete. */
+    private fun copyTree(source: File, target: File, progress: Progress, removeAfter: Boolean) {
+        if (source.isDirectory) {
+            if (!target.isDirectory && !target.mkdirs()) throw IOException("Could not create «${target.name}».")
+            source.listFiles().orEmpty().forEach { copyTree(it, File(target, it.name), progress, removeAfter) }
+            if (removeAfter && source.listFiles().isNullOrEmpty()) source.delete()
+            return
+        }
+        progress.check()
+        try {
+            source.inputStream().use { input -> target.outputStream().use { output ->
+                val buf = ByteArray(64 * 1024)
+                while (true) { val n = input.read(buf); if (n < 0) break; output.write(buf, 0, n); progress.bytes += n; progress.check() }
+            } }
+        } catch (e: Exception) { target.delete(); throw e } // the half copy only; the original stays
+        target.setLastModified(source.lastModified())
+        if (removeAfter && target.length() == source.length()) source.delete()
+    }
+
+    /** Every file (not folder) under [under], as [walk] sees it; at most [maxVisited] entries are looked at. */
+    fun allFiles(under: String = "", maxVisited: Int = 200_000): List<FileItem> {
+        val out = ArrayList<FileItem>(); var visited = 0
+        walk(file(under)) { f -> visited++; if (f.isFile) out += item(f); visited < maxVisited }
+        return out
     }
 
     // ---- Trash ----
@@ -145,12 +187,15 @@ class FileStore(val root: File, private val now: () -> Long = System::currentTim
         val f = existing(path)
         if (f == root) throw FileFailure("BAD_PATH", "The storage itself cannot be deleted.")
         trashDir.mkdirs()
-        val id = "${now()}-${(1000..9999).random()}"
+        val id = generateSequence { "${now()}-${(1000..9999).random()}" }.first { !File(trashDir, it).exists() }
         val entry = TrashEntry(id, f.name, relative(f), now(), f.isDirectory, if (f.isDirectory) 0 else f.length())
         if (!f.renameTo(File(trashDir, id))) throw FileFailure("IO_ERROR", "Could not move «${f.name}» to the trash.")
         saveTrash(trashed() + entry)
         return entry
     }
+
+    /** Several at once (each its own entry); stops at the first that cannot go, the ones before stay in the trash. */
+    fun trashAll(paths: List<String>): List<TrashEntry> = paths.map { trash(it) }
 
     fun trashed(): List<TrashEntry> = runCatching {
         val array = JSONArray(trashIndex.readText())
@@ -183,6 +228,9 @@ class FileStore(val root: File, private val now: () -> Long = System::currentTim
         return gone.size
     }
 
+    /** Days until [entry] leaves the trash by itself (30 after it was deleted), never below 0. */
+    fun daysLeft(entry: TrashEntry): Int = maxOf(0, TRASH_DAYS - ((now() - entry.deletedAt) / 86_400_000L).toInt())
+
     fun trashSize() = trashed().sumOf { if (it.isDir) File(trashDir, it.id).walk().sumOf { f -> f.length() } else it.size }
 
     private fun saveTrash(list: List<TrashEntry>) {
@@ -206,7 +254,7 @@ class FileStore(val root: File, private val now: () -> Long = System::currentTim
 
     fun space() = root.freeSpace to root.totalSpace
 
-    private fun existing(path: String) = file(path).also { if (!it.exists()) throw notFound(path) }
+    internal fun existing(path: String) = file(path).also { if (!it.exists()) throw notFound(path) }
     private fun notFound(path: String) = FileFailure("NOT_FOUND", "Nothing at «$path».")
     private fun checkName(name: String) = FileRules.nameProblem(name)?.let {
         throw FileFailure("BAD_NAME", "The name «${name.take(40)}» is not valid ($it).")

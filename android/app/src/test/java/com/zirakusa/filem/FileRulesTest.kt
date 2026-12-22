@@ -75,12 +75,24 @@ class FileRulesTest {
         assertEquals(listOf("Telegram", "Pictures/Telegram"), FileRules.outermost(listOf("Telegram", "Pictures/Telegram")))
     }
 
-    @Test fun searchHistoryKeepsTheNewestTen() {
+    @Test fun searchHistoryKeepsTheNewestTwenty() {
         var h = emptyList<String>()
         h = FileRules.addToHistory(h, " informe "); h = FileRules.addToHistory(h, "fotos"); h = FileRules.addToHistory(h, "INFORME")
         assertEquals(listOf("INFORME", "fotos"), h)
         assertEquals(h, FileRules.addToHistory(h, "   "))
-        (1..15).forEach { h = FileRules.addToHistory(h, "q$it") }
-        assertEquals(10, h.size); assertEquals("q15", h.first()); assertEquals("q6", h.last())
+        (1..25).forEach { h = FileRules.addToHistory(h, "q$it") }
+        assertEquals(20, h.size); assertEquals("q25", h.first()); assertEquals("q6", h.last())
+    }
+
+    @Test fun extensionsHiddenNamesAndReceivedSources() {
+        assertTrue(FileRules.extensionChanged("a.pdf", "a.txt"))
+        assertTrue(FileRules.extensionChanged("a.pdf", "a"))
+        assertFalse(FileRules.extensionChanged("a.pdf", "b.PDF"))
+        assertFalse(FileRules.extensionChanged("nota", "apunte"))
+        assertTrue(FileRules.hiddenName(".secreto")); assertFalse(FileRules.hiddenName("a.txt")); assertFalse(FileRules.hiddenName(".."))
+        assertEquals("whatsapp", FileRules.receivedSource("Android/media/com.whatsapp/WhatsApp/Media/x.jpg"))
+        assertEquals("telegram", FileRules.receivedSource("Download/Telegram/doc.pdf"))
+        assertEquals("bluetooth", FileRules.receivedSource("Bluetooth/foto.jpg"))
+        assertEquals("downloads", FileRules.receivedSource("Download/a.pdf"))
     }
 }
