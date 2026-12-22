@@ -1,9 +1,19 @@
 package com.zirakusa.filem.ui
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.zirakusa.filem.R
+import com.zirakusa.filem.data.ArchiveEntry
+import com.zirakusa.filem.data.Archives
 import com.zirakusa.filem.data.Category
+import com.zirakusa.filem.data.CleanKind
+import com.zirakusa.filem.data.Cleanup
+import com.zirakusa.filem.data.CleanupRules
+import com.zirakusa.filem.data.DuplicateGroup
+import com.zirakusa.filem.data.FileFailure
+import com.zirakusa.filem.data.Progress
 import com.zirakusa.filem.data.FileItem
 import com.zirakusa.filem.data.FileRules
 import com.zirakusa.filem.data.FileStore
@@ -28,7 +38,15 @@ sealed interface Screen {
     data object Search : Screen
     data object Trash : Screen
     data object Settings : Screen
+    /** «Almacenamiento»: what takes the space and the «Liberar espacio» lists. */
+    data object Storage : Screen
+    data class Clean(val kind: CleanKind) : Screen
+    /** Inside a ZIP, at folder [inside] ("" = its top). */
+    data class Archive(val path: String, val inside: String = "") : Screen
 }
+
+/** A short note for the person, in their language (the screen turns [res] into text with [arg]). */
+data class Notice(val res: Int, val arg: String = "")
 
 /** Copy or move waiting for «Pegar aquí». */
 data class Clip(val paths: List<String>, val move: Boolean)
@@ -56,6 +74,23 @@ class FilesState(val store: FileStore, private val prefs: Prefs?, private val sc
     var trash by mutableStateOf(emptyList<TrashEntry>()); private set
     var starred by mutableStateOf(prefs?.starred() ?: emptySet()); private set
     var showHidden by mutableStateOf(prefs?.showHidden ?: false); private set
+    var notice by mutableStateOf<Notice?>(null)
+    /** «Almacenamiento»: size and count per category, and the totals of «Archivos grandes» and «Archivos antiguos». */
+    var breakdown by mutableStateOf(emptyMap<Category, Pair<Long, Int>>()); private set
+    var cleanTotals by mutableStateOf(emptyMap<CleanKind, Pair<Long, Int>>()); private set
+    var largeMb by mutableIntStateOf(prefs?.largeMb ?: CleanupRules.LARGE_DEFAULT_MB); private set
+    var oldDays by mutableIntStateOf(prefs?.oldDays ?: CleanupRules.OLD_DEFAULT_DAYS); private set
+    var dupes by mutableStateOf(emptyList<DuplicateGroup>()); private set
+    var archive by mutableStateOf(emptyList<ArchiveEntry>()); private set
+    /** «Recibido»: only what came from WhatsApp, Telegram, Bluetooth or Descargas (null: everything). */
+    var receivedSource by mutableStateOf<String?>(null); private set
+    /** A copy, move, compress or extract running: its progress and «Cancelar». */
+    var job by mutableStateOf<Progress?>(null); private set
+    private val cleanup = Cleanup(store, now)
+
+    /** What the open list shows: «Recibido» filtered by [receivedSource]. */
+    val shown: List<FileItem> get() = receivedSource?.takeIf { (screen as? Screen.CategoryList)?.category == Category.RECEIVED }
+        ?.let { src -> items.filter { FileRules.receivedSource(it.path) == src } } ?: items
 
     init { store.showHidden = showHidden }
 
@@ -73,7 +108,9 @@ class FilesState(val store: FileStore, private val prefs: Prefs?, private val sc
         stack.clear(); screen = next; selection = emptySet(); refresh()
     }
 
-    fun go(next: Screen) { stack.addLast(screen); screen = next; selection = emptySet(); items = emptyList(); refresh() }
+    fun go(next: Screen) {
+        stack.addLast(screen); screen = next; selection = emptySet(); items = emptyList(); receivedSource = null; refresh()
+    }
     fun open(item: FileItem) = go(Screen.Browse(item.path))
 
     /** Back: leaves selection first, then the previous screen, then «Reciente» goes to «Navegador». False at the end. */
@@ -97,6 +134,17 @@ class FilesState(val store: FileStore, private val prefs: Prefs?, private val sc
             Screen.Starred -> items = FileRules.sorted(starred.mapNotNull { runCatching { store.info(it) }.getOrNull() }, sort)
             Screen.Trash, Screen.Settings -> trash = store.trashed()
             Screen.Search -> Unit
+            Screen.Storage -> {
+                space = store.space(); trash = store.trashed(); breakdown = store.categories()
+                val large = cleanup.large(CleanupRules.mb(largeMb), Int.MAX_VALUE); val old = cleanup.old(oldDays, Int.MAX_VALUE)
+                cleanTotals = mapOf(CleanKind.LARGE to (CleanupRules.total(large) to large.size), CleanKind.OLD to (CleanupRules.total(old) to old.size))
+            }
+            is Screen.Clean -> when (s.kind) {
+                CleanKind.LARGE -> items = cleanup.large(CleanupRules.mb(largeMb))
+                CleanKind.OLD -> items = cleanup.old(oldDays)
+                CleanKind.DUPLICATES -> { dupes = cleanup.duplicates(); items = dupes.flatMap { it.files } }
+            }
+            is Screen.Archive -> archive = Archives(store).list(s.path)
         }
     }
 
@@ -119,8 +167,25 @@ class FilesState(val store: FileStore, private val prefs: Prefs?, private val sc
     fun sortBy(next: Sort) { sort = next; prefs?.sort = next; refresh() }
     fun setHidden(on: Boolean) { showHidden = on; store.showHidden = on; prefs?.showHidden = on }
 
-    fun toggle(item: FileItem) { selection = if (item.path in selection) selection - item.path else selection + item.path }
-    fun selectAll() { selection = items.map { it.path }.toSet() }
+    /** In «Duplicados» the last unmarked copy of a group can't be marked: one always stays. */
+    fun toggle(item: FileItem) {
+        val next = if (item.path in selection) selection - item.path else selection + item.path
+        selection = if (screen == Screen.Clean(CleanKind.DUPLICATES)) CleanupRules.keepOne(dupes, next) else next
+    }
+    fun selectAll() {
+        selection = if (screen == Screen.Clean(CleanKind.DUPLICATES)) dupes.flatMap { CleanupRules.extras(it) }.toSet()
+            else shown.map { it.path }.toSet()
+    }
+
+    fun chooseLargeMb(mb: Int) { largeMb = mb; prefs?.largeMb = mb; selection = emptySet(); refresh() }
+    fun chooseOldDays(days: Int) { oldDays = days; prefs?.oldDays = days; selection = emptySet(); refresh() }
+    fun filterReceived(source: String?) { receivedSource = source; selection = emptySet() }
+
+    /** «Comprimir»: the selected items into a new ZIP next to the first one. */
+    fun compress(paths: Collection<String>, name: String) = work { p -> Archives(store).compress(paths.toList(), name, progress = p) }
+    /** «Extraer aquí»: a new folder next to the ZIP; then it opens. */
+    fun extract(path: String) = work { p -> val made = Archives(store).extract(path, progress = p); notice = Notice(R.string.extracted_to, made.name) }
+    fun cancelJob() { job?.cancelled = true }
 
     fun createFolder(name: String) = act { store.createFolder((screen as? Screen.Browse)?.path.orEmpty(), name.trim()) }
     fun rename(item: FileItem, name: String) = act { store.rename(item.path, name.trim()) }
@@ -129,7 +194,7 @@ class FilesState(val store: FileStore, private val prefs: Prefs?, private val sc
     fun paste() {
         val c = clip ?: return
         val to = (screen as? Screen.Browse)?.path ?: return
-        act { store.transfer(c.paths, to, c.move); if (c.move) setStars(c.paths, false); clip = null }
+        work { p -> store.transfer(c.paths, to, c.move, p); if (c.move) setStars(c.paths, false); clip = null }
     }
     fun star(item: FileItem) = setStars(listOf(item.path), item.path !in starred)
     private fun setStars(paths: Collection<String>, on: Boolean) {
@@ -137,17 +202,27 @@ class FilesState(val store: FileStore, private val prefs: Prefs?, private val sc
         starred = if (on) starred + paths else starred - paths.toSet()
     }
 
-    fun restore(entry: TrashEntry) = act { store.restore(entry.id) }
+    /** Back where it was; if that name is taken now it comes back as «name (1)» and the person is told. */
+    fun restore(entry: TrashEntry) = act {
+        val back = store.restore(entry.id)
+        if (back.name != entry.name) notice = Notice(R.string.restored_as, back.name)
+    }
     fun deleteForever(entry: TrashEntry) = act { store.deleteForever(entry.id) }
     fun emptyTrash() = act { store.emptyTrash() }
 
     private fun act(block: () -> Unit) = run(reload = true, block = block)
 
+    /** A long change with [job]'s progress dialog; «Cancelar» keeps what is done. */
+    private fun work(block: (Progress) -> Unit) {
+        val p = Progress(); job = p
+        run(reload = true, done = { if (job === p) job = null }) { block(p) }
+    }
+
     /**
      * Runs [block] off the main thread. A change ([reload]) then reloads the screen and clears the selection, even when
      * it failed half way (some files may have moved). A failed change becomes [message]; a failed read, [loadFailed].
      */
-    private fun run(reload: Boolean, quiet: Boolean = false, block: () -> Unit) {
+    private fun run(reload: Boolean, quiet: Boolean = false, done: () -> Unit = {}, block: () -> Unit) {
         if (!quiet) loading = true
         if (!reload && !quiet) loadFailed = false
         scope.launch {
@@ -158,8 +233,9 @@ class FilesState(val store: FileStore, private val prefs: Prefs?, private val sc
             }
             if (!quiet) loading = false
             if (reload) selection = emptySet()
+            done()
             if (!reload) loadFailed = error != null
-            else if (error != null) message = error.message ?: error.toString()
+            else if (error != null && (error as? FileFailure)?.code != "CANCELLED") message = error.message ?: error.toString()
         }
     }
 

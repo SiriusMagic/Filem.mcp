@@ -9,6 +9,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.InsertDriveFile
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.SearchOff
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -30,6 +34,8 @@ import com.zirakusa.familia.ui.FamiliaSkeletonList
 @Composable fun TrashScreen(state: FilesState) {
     var emptying by remember { mutableStateOf(false) }
     var forever by remember { mutableStateOf<TrashEntry?>(null) }
+    var query by remember { mutableStateOf("") }
+    val shown = state.trash.filter { query.isBlank() || FileRules.matches(it.name, query) }.sortedByDescending { it.deletedAt }
     Column(Modifier.fillMaxSize().background(FilemColors.Background)) {
         TopBar(stringResource(R.string.trash), { state.back() }, stringResource(R.string.back)) {
             if (state.trash.isNotEmpty()) TextButton({ emptying = true }) { Text(stringResource(R.string.empty_trash), color = FilemColors.Accent) }
@@ -38,16 +44,24 @@ import com.zirakusa.familia.ui.FamiliaSkeletonList
             // Nothing deleted: say what the bin is for (its silhouette while it is still being read).
             if (state.loading) FamiliaSkeletonList(Modifier.weight(1f), rows = 3, avatar = 0.dp)
             else FamiliaEmptyState(Icons.Outlined.DeleteOutline, stringResource(R.string.trash_none), stringResource(R.string.trash_hint), Modifier.weight(1f))
-        } else Text(stringResource(R.string.trash_hint), Modifier.padding(20.dp), color = FilemColors.Muted)
-        if (state.trash.isNotEmpty()) LazyColumn(Modifier.weight(1f)) {
-            items(state.trash, key = { it.id }) { entry ->
+        } else {
+            Text(stringResource(R.string.trash_hint), Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp), color = FilemColors.Muted)
+            OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).testTag("trash_search"),
+                singleLine = true, leadingIcon = { Icon(Icons.Outlined.Search, null) },
+                placeholder = { Text(stringResource(R.string.trash_search)) })
+            if (shown.isEmpty()) FamiliaEmptyState(Icons.Outlined.SearchOff, stringResource(R.string.trash_no_match), "", Modifier.weight(1f))
+        }
+        if (shown.isNotEmpty()) LazyColumn(Modifier.weight(1f)) {
+            items(shown, key = { it.id }) { entry ->
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(56.dp).clip(RoundedCornerShape(14.dp)).background(FilemColors.Tile), contentAlignment = Alignment.Center) {
                         Icon(if (entry.isDir) Icons.Filled.Folder else Icons.AutoMirrored.Outlined.InsertDriveFile, null, tint = FilemColors.Folder)
                     }
                     Column(Modifier.weight(1f).padding(start = 14.dp)) {
                         Text(entry.name, maxLines = 1, overflow = TextOverflow.Ellipsis, color = FilemColors.Text, fontSize = 17.sp)
-                        Text("/" + FileRules.parent(entry.original) + " • " + friendlyDate(entry.deletedAt), maxLines = 1,
+                        val left = state.store.daysLeft(entry)
+                        Text("/" + FileRules.parent(entry.original) + " • " + friendlyDate(entry.deletedAt) + " • " +
+                            pluralStringResource(R.plurals.trash_days_left, left, left), maxLines = 1,
                             overflow = TextOverflow.Ellipsis, color = FilemColors.Muted, fontSize = 13.sp)
                     }
                     TextButton({ state.restore(entry) }) { Text(stringResource(R.string.restore), color = FilemColors.Accent) }

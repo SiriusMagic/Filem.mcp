@@ -77,7 +77,7 @@ fun friendlyDate(ms: Long, now: Long = System.currentTimeMillis()): String {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable fun FileRow(item: FileItem, root: File, selected: Boolean, selecting: Boolean, onClick: () -> Unit,
-    onLongClick: () -> Unit, menu: @Composable () -> Unit) {
+    onLongClick: () -> Unit, detail: String? = null, menu: @Composable () -> Unit) {
     Row(Modifier.fillMaxWidth().combinedClickable(onClick = onClick, onLongClick = onLongClick)
         .background(if (selected) FilemColors.Chip else FilemColors.Background).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically) {
@@ -85,7 +85,7 @@ fun friendlyDate(ms: Long, now: Long = System.currentTimeMillis()): String {
         FileIcon(item, root, 64.dp, checked = if (selecting) selected else null, apk = apk)
         Column(Modifier.weight(1f).padding(start = 18.dp)) {
             Text(item.name, fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, color = FilemColors.Text)
-            Text(listOfNotNull(apk?.title, subtitle(item)).joinToString(" • "), fontSize = 14.sp, color = FilemColors.Muted,
+            Text(listOfNotNull(apk?.title, detail ?: subtitle(item)).joinToString(" • "), fontSize = 14.sp, color = FilemColors.Muted,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (!selecting) menu()

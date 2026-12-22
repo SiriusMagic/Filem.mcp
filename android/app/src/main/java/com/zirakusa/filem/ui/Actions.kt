@@ -8,4 +8,7 @@ interface Actions {
     fun share(paths: List<String>)
     /** Opens Arka, where the Modo MCP is turned on. */
     fun openArka()
+    /** The app asked for several files: the selection bar gets «Elegir». */
+    val pickMany: Boolean get() = false
+    fun pick(paths: List<String>) {}
 }

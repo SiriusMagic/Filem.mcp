@@ -71,6 +71,8 @@ private val tiles = listOf(Category.IMAGES to FilemColors.CatBlue, Category.VIDE
             Place(Icons.Outlined.Delete, stringResource(R.string.recently_deleted), FilemColors.CatRed) { state.go(Screen.Trash) }
             HorizontalDivider(Modifier.padding(start = 72.dp), color = FilemColors.Tile)
             Place(Icons.Outlined.FavoriteBorder, stringResource(R.string.favorites), FilemColors.CatOrange) { state.go(Screen.Starred) }
+            HorizontalDivider(Modifier.padding(start = 72.dp), color = FilemColors.Tile)
+            Place(Icons.Outlined.CleaningServices, stringResource(R.string.free_up), FilemColors.CatGreen) { state.go(Screen.Storage) }
         }
     }
 }

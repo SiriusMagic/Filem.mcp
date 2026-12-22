@@ -19,6 +19,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zirakusa.filem.R
+import com.zirakusa.filem.data.Category
+import com.zirakusa.filem.data.FileRules
 import com.zirakusa.filem.ui.Actions
 import com.zirakusa.filem.ui.FilesState
 import com.zirakusa.filem.ui.Screen
@@ -30,11 +32,12 @@ import com.zirakusa.familia.ui.FamiliaEmptyState
     var newFolder by remember { mutableStateOf(false) }
     var sorting by remember { mutableStateOf(false) }
     var trashing by remember { mutableStateOf(false) }
+    var compressing by remember { mutableStateOf(false) }
     val path = (state.screen as? Screen.Browse)?.path
     val storage = stringResource(R.string.internal_storage)
     Box(Modifier.fillMaxSize().background(FilemColors.Background)) {
         Column(Modifier.fillMaxSize()) {
-            if (state.selection.isNotEmpty()) SelectionBar(state, actions) { trashing = true }
+            if (state.selection.isNotEmpty()) SelectionBar(state, actions, { compressing = true }) { trashing = true }
             else TopBar(title ?: path?.substringAfterLast('/')?.ifEmpty { storage } ?: storage, { state.back() }, stringResource(R.string.back)) {
                 IconButton(state::toggleGrid) {
                     Icon(if (state.grid) Icons.AutoMirrored.Outlined.ViewList else Icons.Outlined.GridView,
@@ -45,6 +48,7 @@ import com.zirakusa.familia.ui.FamiliaEmptyState
             if (state.loading) SegmentBar(null, Modifier.padding(horizontal = 16.dp, vertical = 4.dp), height = 4.dp, color = FilemColors.Accent, track = FilemColors.Track)
             Listing(state, actions, Modifier.weight(1f), empty = { EmptyHere(state.screen, title) { newFolder = true } }) {
                 if (path != null) Breadcrumb(path, storage) { state.go(Screen.Browse(it)) }
+                if ((state.screen as? Screen.CategoryList)?.category == Category.RECEIVED) Sources(state.receivedSource, state::filterReceived)
             }
             state.clip?.let { clip ->
                 Row(Modifier.fillMaxWidth().background(FilemColors.Bar).navigationBarsPadding().padding(12.dp),
@@ -64,6 +68,10 @@ import com.zirakusa.familia.ui.FamiliaEmptyState
     }
     if (newFolder) NameDialog(stringResource(R.string.new_folder), "", stringResource(R.string.create_folder), { newFolder = false }, state.names) {
         state.createFolder(it); newFolder = false
+    }
+    if (compressing) {
+        val names = state.items.filter { it.path in state.selection }.map { it.name }
+        CompressDialog(names, { compressing = false }) { state.compress(state.selection, it); compressing = false }
     }
     if (sorting) SortDialog(state.sort, { sorting = false }) { state.sortBy(it); sorting = false }
     if (trashing) ConfirmDialog(pluralStringResource(R.plurals.trash_title, state.selection.size, state.selection.size),
@@ -106,7 +114,18 @@ import com.zirakusa.familia.ui.FamiliaEmptyState
     }
 }
 
-@Composable private fun SelectionBar(state: FilesState, actions: Actions, onTrash: () -> Unit) {
+/** «Recibido»: Todo, WhatsApp, Telegram, Bluetooth or Descargas. */
+@Composable private fun Sources(current: String?, onPick: (String?) -> Unit) {
+    val labels = mapOf("whatsapp" to R.string.source_whatsapp, "telegram" to R.string.source_telegram,
+        "bluetooth" to R.string.source_bluetooth, "downloads" to R.string.source_downloads)
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilterChip(current == null, { onPick(null) }, { Text(stringResource(R.string.source_all)) })
+        FileRules.RECEIVED_SOURCES.forEach { s -> FilterChip(current == s, { onPick(s) }, { Text(stringResource(labels.getValue(s))) }) }
+    }
+}
+
+@Composable private fun SelectionBar(state: FilesState, actions: Actions, onCompress: () -> Unit, onTrash: () -> Unit) {
     Row(Modifier.fillMaxWidth().background(FilemColors.Bar).statusBarsPadding().height(72.dp).padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically) {
         IconButton({ state.selection = emptySet() }) { Icon(Icons.Outlined.Close, stringResource(R.string.cancel), tint = FilemColors.Text) }
@@ -115,6 +134,10 @@ import com.zirakusa.familia.ui.FamiliaEmptyState
         IconButton({ actions.share(state.selection.toList()) }) { Icon(Icons.Outlined.Share, stringResource(R.string.share), tint = FilemColors.Text) }
         IconButton({ state.copy(move = false) }) { Icon(Icons.Outlined.ContentCopy, stringResource(R.string.copy_to), tint = FilemColors.Text) }
         IconButton({ state.copy(move = true) }) { Icon(Icons.Outlined.DriveFileMove, stringResource(R.string.move_to), tint = FilemColors.Text) }
+        IconButton(onCompress) { Icon(Icons.Outlined.FolderZip, stringResource(R.string.compress), tint = FilemColors.Text) }
         IconButton(onTrash) { Icon(Icons.Outlined.Delete, stringResource(R.string.move_to_trash), tint = FilemColors.Text) }
+        if (actions.pickMany) IconButton({ actions.pick(state.selection.toList()) }) {
+            Icon(Icons.Outlined.Check, stringResource(R.string.pick_done), tint = FilemColors.Accent)
+        }
     }
 }

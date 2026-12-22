@@ -139,4 +139,61 @@ class FilesStateTest {
         assertFalse(state.loadFailed); assertEquals(listOf("a.pdf", "no-existe"), state.items.map { it.name }.sorted())
         assertEquals(listOf("a.pdf", "no-existe"), state.names.sorted())                       // for «ya existe» under the field
     }
+
+    /** «Duplicados»: «Marcar copias extra» marks all but one, and the last copy of a group can never be marked. */
+    @Test fun duplicatesKeepOneAndGoToTheTrash() {
+        File(root, "DCIM").mkdirs(); File(root, "DCIM/a.pdf").writeText("pdf"); File(root, "DCIM/b.pdf").writeText("pdf")
+        state.go(Screen.Clean(com.zirakusa.filem.data.CleanKind.DUPLICATES))
+        assertEquals(1, state.dupes.size); assertEquals(3, state.items.size)
+        state.selectAll()
+        assertEquals(2, state.selection.size)
+        val kept = state.items.first { it.path !in state.selection }
+        state.toggle(kept)
+        assertEquals(2, state.selection.size); assertFalse(kept.path in state.selection) // refused: one stays
+        state.trashSelected()
+        assertEquals(2, FileStore(root).trashed().size)
+        assertTrue(File(root, kept.path).exists())
+        assertTrue(state.dupes.isEmpty())
+    }
+
+    @Test fun largeOldStorageAndReceived() {
+        File(root, "Download/big.bin").writeBytes(ByteArray(11_000_000))
+        val large = com.zirakusa.filem.data.CleanKind.LARGE
+        state.go(Screen.Storage)
+        assertEquals(0L to 0, state.cleanTotals[large])              // 50 MB by default
+        state.chooseLargeMb(10)
+        assertEquals(11_000_000L to 1, state.cleanTotals[large])
+        state.go(Screen.Clean(large))
+        assertEquals(listOf("Download/big.bin"), state.items.map { it.path })
+        assertTrue(state.breakdown.isNotEmpty())
+        File(root, "Bluetooth").mkdirs(); File(root, "Bluetooth/f.jpg").writeText("bt")
+        state.go(Screen.CategoryList(Category.RECEIVED))
+        assertEquals(3, state.shown.size)
+        state.filterReceived("bluetooth")
+        assertEquals(listOf("Bluetooth/f.jpg"), state.shown.map { it.path })
+        state.go(Screen.CategoryList(Category.RECEIVED))
+        assertNull(state.receivedSource)
+    }
+
+    @Test fun compressExtractAndLookInside() {
+        state.compress(listOf("Download/a.pdf"), "a.zip")
+        assertNull(state.job)
+        assertTrue(File(root, "Download/a.zip").exists())
+        state.go(Screen.Archive("Download/a.zip"))
+        assertEquals(listOf("a.pdf"), state.archive.map { it.name })
+        state.extract("Download/a.zip")
+        assertEquals("pdf", File(root, "Download/a/a.pdf").readText())
+        assertEquals("a", state.notice!!.arg)
+        state.go(Screen.Archive("Download/a.pdf"))
+        assertTrue(state.loadFailed)
+    }
+
+    @Test fun restoringToATakenNameTellsThePerson() {
+        val entry = FileStore(root).trash("Download/a.pdf")
+        File(root, "Download/a.pdf").writeText("nuevo")
+        state.go(Screen.Trash)
+        state.restore(state.trash.single { it.id == entry.id })
+        assertEquals("a (1).pdf", state.notice!!.arg)
+        assertEquals("nuevo", File(root, "Download/a.pdf").readText())
+    }
 }

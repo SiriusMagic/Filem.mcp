@@ -33,10 +33,12 @@ import com.zirakusa.filem.data.Freshness
 import com.zirakusa.filem.data.Opener
 import com.zirakusa.filem.data.Openers
 import com.zirakusa.filem.data.Prefs
+import com.zirakusa.filem.data.ZipRules
 import com.zirakusa.filem.mcp.McpMode
 import com.zirakusa.filem.ui.Actions
 import com.zirakusa.filem.ui.FilemApp
 import com.zirakusa.filem.ui.FilesState
+import com.zirakusa.filem.ui.Screen
 import com.zirakusa.filem.ui.screens.OpenWithDialog
 import com.zirakusa.filem.ui.screens.PermissionScreen
 import com.zirakusa.filem.ui.theme.FilemTheme
@@ -66,13 +68,18 @@ open class MainActivity : ComponentActivity(), Actions {
     private val legacy = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         granted = hasPermission(); if (granted) state.refresh()
     }
+    /** Android 13+: notifications, asked once, so Arka's questions (trash, move, empty the trash) can reach the person. */
+    private val notifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    private lateinit var prefs: Prefs
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         AppIcon.load(this)
         enableEdgeToEdge()
         val store = FileStore(root)
-        state = FilesState(store, Prefs(this), lifecycleScope)
+        prefs = Prefs(this)
+        state = FilesState(store, prefs, lifecycleScope)
+        if (intent?.action == ACTION_SEARCH) state.go(Screen.Search)
         McpMode.onChanged = { state.refresh() }
         // Listens for the whole life of the screen, but only reads files when it is visible (see schedule).
         contentResolver.registerContentObserver(MediaStore.Files.getContentUri("external"), true, watcher)
@@ -112,6 +119,12 @@ open class MainActivity : ComponentActivity(), Actions {
 
     override fun onStart() { super.onStart(); schedule() }
 
+    /** «Buscar archivos» (the icon's shortcut) while Filem is already open. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.action == ACTION_SEARCH && state.screen != Screen.Search) state.go(Screen.Search)
+    }
+
     override fun onDestroy() { contentResolver.unregisterContentObserver(watcher); super.onDestroy() }
 
     override fun onResume() {
@@ -120,6 +133,11 @@ open class MainActivity : ComponentActivity(), Actions {
         if (now && !granted) state.refresh()
         granted = now
         pendingApk?.let { apk -> pendingApk = null; if (packageManager.canRequestPackageInstalls()) install(apk) }
+        if (now && pickType == null && Build.VERSION.SDK_INT >= 33 && !prefs.askedNotifications &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            prefs.askedNotifications = true
+            notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
     }
 
     private fun hasPermission() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) Environment.isExternalStorageManager()
@@ -156,10 +174,11 @@ open class MainActivity : ComponentActivity(), Actions {
         catch (_: ActivityNotFoundException) { Toast.makeText(this, R.string.no_app, Toast.LENGTH_SHORT).show() }
     }
 
-    /** «Abrir con…»: our apps for that type first (Stone Video, Stone, Luma, Notas), then the rest; APKs install. */
+    /** «Abrir con…»: our apps for that type first (Stone Video, Stone, Luma, Notas), then the rest; APKs install; ZIPs open inside. */
     override fun open(item: FileItem) {
         pickType?.let { wanted -> deliver(item, wanted); return }
         if (item.extension == "apk") { install(item); return }
+        if (ZipRules.isZip(item.name)) { state.go(Screen.Archive(item.path)); return } // «Ver contenido», «Extraer»
         val type = mime(item.name)
         val apps = runCatching { openers(view(item, type), type) }.getOrDefault(emptyList())
         if (apps.isEmpty()) chooser(item, type) else opening = Triple(item, type, apps)
@@ -172,6 +191,18 @@ open class MainActivity : ComponentActivity(), Actions {
         val uri = uri(item.path)
         setResult(RESULT_OK, Intent().setDataAndType(uri, type).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             .apply { clipData = ClipData.newRawUri(item.name, uri) })
+        finish()
+    }
+
+    /** «Elegir» with several marked: the files of the type asked go back together (read once); folders are skipped. */
+    override fun pick(paths: List<String>) {
+        val wanted = pickType ?: return
+        val files = paths.filter { File(root, it).isFile && Openers.matches(mime(it.substringAfterLast('/')), wanted) }
+        if (files.isEmpty()) { Toast.makeText(this, R.string.pick_wrong_type, Toast.LENGTH_SHORT).show(); return }
+        val uris = files.map(::uri)
+        val clip = ClipData.newRawUri(files[0].substringAfterLast('/'), uris[0]).apply { uris.drop(1).forEach { addItem(ClipData.Item(it)) } }
+        setResult(RESULT_OK, Intent().setDataAndType(uris[0], if (files.size == 1) mime(files[0]) else wanted)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION).apply { clipData = clip })
         finish()
     }
 
@@ -207,9 +238,14 @@ open class MainActivity : ComponentActivity(), Actions {
 }
 
 /**
- * «Elegir archivo» (ACTION_GET_CONTENT): Reloj's «Añadir nuevo», or any app, opens Filem to pick one file. Same
- * screens; tapping a file of the type asked returns it and closes. A separate activity, so the answer reaches the app.
+ * «Elegir archivo» (ACTION_GET_CONTENT): Reloj's «Añadir nuevo», or any app, opens Filem to pick a file. Same
+ * screens; tapping a file of the type asked returns it and closes. With EXTRA_ALLOW_MULTIPLE, a long press marks several
+ * and «Elegir» returns them all. A separate activity, so the answer reaches the app.
  */
 class PickActivity : MainActivity() {
     override val pickType: String get() = intent?.type ?: "*/*"
+    override val pickMany: Boolean get() = intent?.getBooleanExtra(Intent.EXTRA_ALLOW_MULTIPLE, false) == true
 }
+
+/** The «Buscar archivos» shortcut (res/xml/shortcuts.xml). */
+const val ACTION_SEARCH = "com.zirakusa.filem.action.SEARCH"

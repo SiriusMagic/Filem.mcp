@@ -23,6 +23,7 @@ import com.zirakusa.filem.data.FileItem
 import com.zirakusa.filem.data.FileRules
 import com.zirakusa.filem.data.Sort
 import com.zirakusa.filem.data.SortBy
+import com.zirakusa.filem.data.ZipRules
 import com.zirakusa.filem.ui.theme.FilemColors
 import com.zirakusa.familia.ui.FamiliaFieldError
 
@@ -39,6 +40,17 @@ import com.zirakusa.familia.ui.FamiliaFieldError
         confirmButton = { Button({ onDone(form.text) }, enabled = form.valid) { Text(confirm) } },
         dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } })
     LaunchedEffect(Unit) { runCatching { form.focus.requestFocus() } }
+}
+
+/** «Comprimir en ZIP»: the proposed name («Fotos.zip», or «Archivos.zip» for several), editable before it starts. */
+@Composable fun CompressDialog(names: List<String>, onDismiss: () -> Unit, onDone: (String) -> Unit) {
+    val proposed = ZipRules.proposedName(names, stringResource(R.string.archive_many))
+    val form = rememberNameForm(proposed, emptyList())
+    AlertDialog(onDismiss, shape = RoundedCornerShape(28.dp), containerColor = FilemColors.Scrim,
+        title = { Text(stringResource(R.string.compress_title), fontSize = 24.sp) },
+        text = { NameField(form) { if (form.issue == null) onDone(form.text.trim()) } },
+        confirmButton = { Button({ onDone(form.text.trim()) }, enabled = form.issue == null) { Text(stringResource(R.string.compress)) } },
+        dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } })
 }
 
 /** What the name field holds: the text (name selected without its extension), whether the person has typed yet. */
@@ -66,6 +78,7 @@ import com.zirakusa.familia.ui.FamiliaFieldError
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { onDone() }))
         FamiliaFieldError(error)
+        if (error == null && FileRules.hiddenName(form.text)) Text(stringResource(R.string.name_hidden), color = FilemColors.Muted, fontSize = 13.sp)
     }
 }
 

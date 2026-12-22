@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -223,5 +224,64 @@ class ScreenshotsTest {
         compose.onNode(hasSetTextAction()).performTextInput("download")
         compose.onNodeWithText("Ya hay algo con ese nombre en esta carpeta.").assertExists()
         compose.onRoot().captureRoboImage("build/screenshots/filem-name-taken.png")
+    }
+
+    /** «Liberar espacio»: the storage bar, «Archivos grandes» to the trash (asked first), «Duplicados» keeping one copy. */
+    @Test fun storageAndCleanup() {
+        val state = state()
+        File(state.store.root, "Music/copia.mp3").writeBytes(ByteArray(2048))       // same content as cancion.mp3
+        compose.setContent { FilemTheme { FilemApp(state, actions) {} } }
+        compose.onNodeWithText("Liberar espacio").performScrollTo().performClick()
+        compose.onNodeWithTag("storage_bar").assertExists()
+        compose.onNodeWithText("Archivos grandes").assertExists()
+        compose.onRoot().captureRoboImage("build/screenshots/filem-storage.png")
+        compose.onNodeWithText("Archivos grandes").performClick()
+        compose.onNodeWithText("video.mp4").performClick()
+        compose.onNodeWithText("A la Papelera (1 · 120 MB)").assertExists()
+        compose.onRoot().captureRoboImage("build/screenshots/filem-clean-large.png")
+        compose.onNodeWithText("A la Papelera (1 · 120 MB)").performClick()
+        compose.onNodeWithText("Mover a la papelera").performClick()
+        assertFalse(File(state.store.root, "Movies/video.mp4").exists())
+        assertEquals(listOf("video.mp4"), state.store.trashed().map { it.name })
+        compose.onNodeWithContentDescription("Atrás").performClick()
+        compose.onNodeWithText("Duplicados").performClick()
+        compose.onNodeWithText("Marcar copias extra").performClick()
+        assertEquals(1, state.selection.size)
+        compose.onRoot().captureRoboImage("build/screenshots/filem-clean-duplicates.png")
+    }
+
+    /** A ZIP opens inside Filem: its folders and files, and «Extraer» into a new folder next to it. */
+    @Test fun lookInsideAZip() {
+        val state = state()
+        java.util.zip.ZipOutputStream(File(state.store.root, "Download/album.zip").outputStream()).use { z ->
+            listOf("Fotos/1.jpg", "Fotos/2.jpg", "leeme.txt").forEach { z.putNextEntry(java.util.zip.ZipEntry(it)); z.write(1); z.closeEntry() }
+        }
+        val opening = object : Actions by actions {
+            override fun open(item: FileItem) { state.go(Screen.Archive(item.path)) }
+        }
+        compose.setContent { FilemTheme { FilemApp(state, opening) {} } }
+        compose.runOnIdle { state.go(Screen.Browse("Download")) }
+        compose.onNodeWithText("album.zip").performClick()
+        compose.onNodeWithText("Fotos").assertExists()
+        compose.onNodeWithText("leeme.txt").assertExists()
+        compose.onRoot().captureRoboImage("build/screenshots/filem-zip.png")
+        compose.onNodeWithText("Fotos").performClick()
+        compose.onNodeWithText("2.jpg").assertExists()
+        compose.onNodeWithText("Extraer").performClick()
+        assertTrue(File(state.store.root, "Download/album/Fotos/2.jpg").exists())
+    }
+
+    /** «Papelera»: search inside and the days left of each item. */
+    @Test fun trashSearchAndDaysLeft() {
+        val state = state()
+        state.store.trash("Documents/notas.txt"); state.store.trash("Music/cancion.mp3")
+        compose.setContent { FilemTheme { FilemApp(state, actions) {} } }
+        compose.runOnIdle { state.go(Screen.Trash) }
+        compose.onNodeWithText("cancion.mp3").assertExists()
+        compose.onNodeWithTag("trash_search").performTextInput("notas")
+        compose.onNodeWithText("cancion.mp3").assertDoesNotExist()
+        compose.onNodeWithText("notas.txt").assertExists()
+        compose.onNodeWithText("quedan 30 días", substring = true).assertExists()
+        compose.onRoot().captureRoboImage("build/screenshots/filem-trash-search.png")
     }
 }
