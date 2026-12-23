@@ -39,6 +39,7 @@ import com.zirakusa.filem.ui.theme.FilemColors
             val s = state.screen
             if (s == Screen.Navigator || s == Screen.Recent) TabBar(s, state::tab) { state.go(Screen.Search) }
         }
+        AskDialog(state)
         state.job?.let { JobDialog(it, state::cancelJob) }
         SnackbarHost(snack, Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
     }

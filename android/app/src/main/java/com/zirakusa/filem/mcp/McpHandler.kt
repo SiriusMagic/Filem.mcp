@@ -48,18 +48,18 @@ class McpHandler(private val tokens: () -> List<Token>, private val store: () ->
                 .put("instructions", "The files of the user's phone (internal storage). Paths are relative to the storage " +
                     "root, like 'Download/report.pdf'; '' is the root. files_list opens a folder, files_search finds by name and " +
                     "category, files_info describes one item, files_storage shows free space and categories, files_recent the " +
-                    "newest files, files_read_text reads a small text file, files_archive_list looks inside a .zip, files_large, " +
+                    "newest files, files_read_text reads a small text file (codes and accounts hidden), files_archive_list looks inside a .zip, files_large, " +
                     "files_old and files_duplicates find what takes space, files_trash_list shows the trash and files_favorites the " +
                     "starred items. Errors carry a code (structuredContent.error.code). " +
-                    if (token.access == Access.READ) "This token is read-only." else "files_create_folder, files_rename, files_copy, " +
-                        "files_compress, files_extract (never overwrite), files_trash_restore and files_favorite_set change them. " +
-                        "files_trash, files_move and files_trash_empty only ASK: the person confirms in a notification on the " +
-                        "phone (CANNOT_ASK when notifications are off). Nothing is deleted for good without the person.")
+                    if (token.access == Access.READ) "This token is read-only." else "files_create_folder and files_favorite_set act at once. " +
+                        "files_rename, files_copy, files_move, files_compress, files_extract, files_trash, files_trash_restore and " +
+                        "files_trash_empty only ASK (needs_confirmation): the person reads it in Filem and decides there (CANNOT_ASK when " +
+                        "notifications are off, TOO_MANY when several wait). Never say it is done. Filem can't share files or install apps for an AI.")
                 .put("_meta", JSONObject().put(TOKEN_META, JSONObject().put("name", token.name).put("kind", "redirect").put("mode", token.access.key)))
             "ping" -> JSONObject()
             "tools/list" -> JSONObject().put("tools", JSONArray(FileTools.available(token.access).map {
                 JSONObject().put("name", it.name).put("description", it.description).put("inputSchema", it.schema)
-                    .put("annotations", JSONObject().put("readOnlyHint", !it.write).put("destructiveHint", it.name in FileTools.ASKING))
+                    .put("annotations", JSONObject().put("readOnlyHint", !it.write).put("destructiveHint", it.name in FileTools.DESTRUCTIVE))
             }))
             "tools/call" -> call(params, token)
             "resources/list" -> JSONObject().put("resources", JSONArray())

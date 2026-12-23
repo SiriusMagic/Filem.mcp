@@ -109,7 +109,7 @@
     <string name="icon_soft">Suave</string>
     <string name="icon_hint">Cambia el icono de la pantalla de inicio. Algunos lanzadores tardan unos segundos en mostrarlo.</string>
     <string name="mcp_no_arka">Instala Arka para activar el Modo MCP.</string>
-    <string name="privacy_text">Filem no tiene permiso de internet: tus archivos no salen del teléfono salvo que los compartas, o a Arka por IPC firmado si lo activas. Mandar a la Papelera, mover o vaciarla desde Arka siempre te lo pregunta antes.</string>
+    <string name="privacy_text">Filem no tiene permiso de internet: tus archivos no salen del teléfono salvo que los compartas, o a Arka por IPC firmado si lo activas. Lo que Arka quiera cambiar (mover, renombrar, copiar, comprimir, la Papelera…) lo lees y confirmas tú dentro de Filem, y los códigos y claves de los textos que lee salen tapados.</string>
     <string name="accent_green">Verde</string>
     <string name="empty_folder_text">Crea una carpeta aquí o pega lo que copiaste.</string>
     <string name="empty_category">No hay %1$s en el teléfono</string>
@@ -138,8 +138,6 @@
     <plurals name="confirm_move_title"><item quantity="one">Arka quiere mover %1$d elemento</item><item quantity="many">Arka quiere mover %1$d elementos</item><item quantity="other">Arka quiere mover %1$d elementos</item></plurals>
     <string name="confirm_empty_title">Arka quiere vaciar la Papelera</string>
     <string name="confirm_move_to">A: %1$s</string>
-    <string name="confirm_note">Solo pasa si tocas «Confirmar».</string>
-    <string name="confirm_forever">Se borrará para siempre. Solo pasa si tocas «Confirmar».</string>
     <!-- 1.0: storage and «Liberar espacio» -->
     <string name="storage">Almacenamiento</string>
     <string name="storage_free">Libre</string>
@@ -194,4 +192,22 @@
     <string name="pick_done">Elegir</string>
     <string name="shortcut_search_short">Buscar</string>
     <string name="shortcut_search_long">Buscar archivos</string>
+    <plurals name="ask_copy_title"><item quantity="one">Arka quiere copiar %1$d elemento</item><item quantity="many">Arka quiere copiar %1$d elementos</item><item quantity="other">Arka quiere copiar %1$d elementos</item></plurals>
+    <plurals name="ask_compress_title"><item quantity="one">Arka quiere comprimir %1$d elemento</item><item quantity="many">Arka quiere comprimir %1$d elementos</item><item quantity="other">Arka quiere comprimir %1$d elementos</item></plurals>
+    <string name="ask_rename_title">Arka quiere cambiar un nombre</string>
+    <string name="ask_extract_title">Arka quiere extraer un ZIP</string>
+    <string name="ask_restore_title">Arka quiere restaurar algo de la Papelera</string>
+    <string name="ask_hint">Toca para verlo entero en Filem. No pasa nada si no lo confirmas allí.</string>
+    <plurals name="ask_total"><item quantity="one">%1$d archivo en total · %2$s</item><item quantity="many">%1$d archivos en total · %2$s</item><item quantity="other">%1$d archivos en total · %2$s</item></plurals>
+    <plurals name="ask_folder"><item quantity="one">Carpeta con %1$d archivo · %2$s</item><item quantity="many">Carpeta con %1$d archivos · %2$s</item><item quantity="other">Carpeta con %1$d archivos · %2$s</item></plurals>
+    <string name="ask_more">Y %1$d más, que puedes ver en la Papelera.</string>
+    <string name="ask_new_name">Nuevo: %1$s</string>
+    <string name="ask_clash">Ya existe «%1$s»: el nuevo se llamará «%2$s». No se sobrescribe nada.</string>
+    <string name="ask_extension">Cambia el tipo de archivo: puede dejar de abrirse, o abrirse como algo que no es.</string>
+    <string name="ask_extract_risk">Lo que hay dentro sale tal cual. No abras ni instales nada que no esperes.</string>
+    <string name="ask_forever">Se borrará para siempre. No se puede deshacer.</string>
+    <string name="ask_no">No</string>
+    <string name="ask_gone">Esa petición ya no está, o sus archivos cambiaron. Pídela de nuevo si la necesitas.</string>
+    <string name="ask_changed">Los archivos cambiaron desde que los viste: no se hizo nada.</string>
+    <string name="ask_done">Hecho</string>
 </resources>

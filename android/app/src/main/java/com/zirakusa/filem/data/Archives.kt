@@ -43,7 +43,7 @@ class Archives(private val store: FileStore) {
         val tops = HashSet<String>()
         val files = sources.flatMap { s ->
             val top = FileRules.uniqueName(s.name) { it.lowercase() in tops }.also { tops += it.lowercase() }
-            s.walkTopDown().filter { it.canonicalPath != target.canonicalPath }.map { Triple(s, top, it) }.toList()
+            store.tree(s).filter { it.canonicalPath != target.canonicalPath }.map { Triple(s, top, it) }.toList()
         }
         progress.totalItems = files.size; progress.totalBytes = files.sumOf { (_, _, f) -> if (f.isFile) f.length() else 0 }
         try {

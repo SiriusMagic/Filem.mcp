@@ -5,6 +5,7 @@ import com.zirakusa.filem.data.FileFailure
 import com.zirakusa.filem.data.FileItem
 import com.zirakusa.filem.data.FileRules
 import com.zirakusa.filem.data.FileStore
+import com.zirakusa.filem.data.Secrets
 import com.zirakusa.filem.data.Sort
 import com.zirakusa.filem.data.SortBy
 import org.json.JSONArray
@@ -12,8 +13,8 @@ import org.json.JSONObject
 import java.time.Instant
 
 /**
- * Filem's MCP tools. READ tokens list, search, describe and read small text files; WRITE tokens also create folders,
- * rename, copy, move and send to the trash (restorable on the phone). Every path goes through FileStore, which keeps
+ * Filem's MCP tools. READ tokens list, search, describe and read small text files; WRITE tokens also create folders
+ * and star; everything else that changes files ([ASKING]) only asks, and the person does it inside Filem. Every path goes through FileStore, which keeps
  * it inside the storage and away from Filem's own folder. Arguments are checked one by one; nothing runs as code.
  */
 object FileTools {
@@ -51,23 +52,26 @@ object FileTools {
         Tool("files_recent", "The newest files of the phone.", false, schema(LIMIT)),
         Tool("files_storage", "Free, used and total space; the size and count of each category; «otherBytes» (apps, system " +
             "and files of no known type: used minus the typed categories) and the trash.", false, schema()),
-        Tool("files_read_text", "Read a text file of up to 256 KB (UTF-8).", false, schema(PATH, required = listOf("path"))),
+        Tool("files_read_text", "Read a text file of up to 256 KB (UTF-8). Codes, passwords, cards and accounts in it come as •••••• and then «hidden» is true.", false, schema(PATH, required = listOf("path"))),
         Tool("files_create_folder", "Create a folder named «name» inside «path».", true,
             schema(PATH, "name" to str("New folder name."), required = listOf("path", "name"))),
-        Tool("files_rename", "Rename a file or folder (same place).", true,
+        Tool("files_rename", "Ask the person to rename a file or folder (same place). " + ONLY_ASKS, true,
             schema(PATH, "new_name" to str("The new name."), required = listOf("path", "new_name"))),
-        Tool("files_copy", "Copy files or folders into folder «to». A taken name gets ' (1)'.", true,
+        Tool("files_copy", "Ask the person to copy files or folders into folder «to» (a taken name gets ' (1)'). " + ONLY_ASKS, true,
             schema("paths" to strings("What to copy (up to 50)."), "to" to str("Destination folder."), required = listOf("paths", "to"))),
-        Tool("files_move", "Ask the person to move files or folders into folder «to» (a taken name gets ' (1)'). Nothing " +
-            "moves until they tap «Confirmar» in the notification on the phone.", true,
+        Tool("files_move", "Ask the person to move files or folders into folder «to» (a taken name gets ' (1)'). " + ONLY_ASKS, true,
             schema("paths" to strings("What to move (up to 50)."), "to" to str("Destination folder."), required = listOf("paths", "to"))),
         Tool("files_trash", "Ask the person to send one file or folder («path») or several («paths», up to 50) to Filem's trash " +
-            "(restorable for 30 days). Nothing goes until they tap «Confirmar» in the notification on the phone.", true,
+            "(restorable for 30 days). " + ONLY_ASKS, true,
             schema(PATH, "paths" to strings("Several paths at once (up to 50)."))),
     ) + MoreTools.tools }
 
-    /** Tools that only ask: the person confirms on the phone and [MoreTools.confirmed] then does it. */
-    val ASKING = setOf("files_trash", "files_move", "files_trash_empty")
+    internal const val ONLY_ASKS = "Nothing changes until they read it in Filem and tap «Confirmar» there (needs_confirmation). A few at a time (TOO_MANY)."
+
+    /** Tools that only ask: the person confirms in Filem and [AskLook.run] then does it. */
+    val ASKING = setOf("files_trash", "files_move", "files_trash_empty", "files_rename", "files_copy", "files_compress", "files_extract", "files_trash_restore")
+    /** The ones that take something away from where it is. */
+    val DESTRUCTIVE = setOf("files_trash", "files_move", "files_trash_empty")
 
     fun available(access: Access) = tools.filter { access == Access.WRITE || !it.write }
 
@@ -110,17 +114,25 @@ object FileTools {
             }
             "files_read_text" -> {
                 val path = text(args, "path", PATH_MAX, required = true)!!
-                JSONObject().put("path", path).put("text", store.readText(path, TEXT_MAX))
+                val text = store.readText(path, TEXT_MAX)
+                // «claves.txt»: the name says what its lines are.
+                val out = Secrets.mask(text, Secrets.level(path.substringAfterLast('/')))
+                JSONObject().put("path", path).put("text", out).put("hidden", out != text)
             }
-            "files_create_folder" -> json(store.createFolder(text(args, "path", PATH_MAX, required = true)!!, text(args, "name", 255, required = true)!!))
-            "files_rename" -> json(store.rename(text(args, "path", PATH_MAX, required = true)!!, text(args, "new_name", 255, required = true)!!))
-            "files_copy" -> {
-                val paths = paths(args)
-                val to = text(args, "to", PATH_MAX, required = true)!!
-                JSONObject().put("files", JSONArray(store.transfer(paths, to, move = false).map(::json)))
+            "files_create_folder" -> {
+                val name = newName(args, "name")!!
+                // A folder called «.nomedia» would hide the photos next to it.
+                if (FileRules.hiddenName(name)) throw FileFailure("BAD_NAME", "A new folder can't be hidden.")
+                json(store.createFolder(text(args, "path", PATH_MAX, required = true)!!, name))
             }
             else -> MoreTools.call(name, args, store, phone)
         }
+    }
+
+    /** A name for something new: valid, and without characters that would hide what it says. */
+    internal fun newName(args: JSONObject, key: String, required: Boolean = true): String? = text(args, key, 255, required)?.also { name ->
+        val why = FileRules.nameProblem(name) ?: if (FileRules.hides(name)) "HIDDEN_CHARACTERS" else return@also
+        throw FileFailure("BAD_NAME", "The name «${FileRules.plain(name).take(40)}» is not valid ($why).")
     }
 
     fun json(item: FileItem): JSONObject = JSONObject().put("path", item.path).put("name", item.name)

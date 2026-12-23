@@ -109,7 +109,7 @@
     <string name="icon_soft">Soft</string>
     <string name="icon_hint">Changes the home-screen icon. Some launchers take a few seconds to show it.</string>
     <string name="mcp_no_arka">Install Arka to turn MCP mode on.</string>
-    <string name="privacy_text">Filem has no internet permission: your files never leave the phone unless you share them, or to Arka over signed IPC if you turn it on. Sending to the trash, moving or emptying it from Arka always asks you first.</string>
+    <string name="privacy_text">Filem has no internet permission: your files never leave the phone unless you share them, or to Arka over signed IPC if you turn it on. Whatever Arka wants to change (moving, renaming, copying, compressing, the trash…) you read and confirm inside Filem, and codes and passwords in the texts it reads are hidden.</string>
     <string name="accent_green">Green</string>
     <string name="empty_folder_text">Create a folder here or paste what you copied.</string>
     <string name="empty_category">No %1$s on the phone</string>
@@ -138,8 +138,6 @@
     <plurals name="confirm_move_title"><item quantity="one">Arka wants to move %1$d item</item><item quantity="other">Arka wants to move %1$d items</item></plurals>
     <string name="confirm_empty_title">Arka wants to empty the trash</string>
     <string name="confirm_move_to">To: %1$s</string>
-    <string name="confirm_note">It only happens if you tap “Confirm”.</string>
-    <string name="confirm_forever">It will be deleted for good. It only happens if you tap “Confirm”.</string>
     <!-- 1.0: storage and «Liberar espacio» -->
     <string name="storage">Storage</string>
     <string name="storage_free">Free</string>
@@ -194,4 +192,22 @@
     <string name="pick_done">Choose</string>
     <string name="shortcut_search_short">Search</string>
     <string name="shortcut_search_long">Search files</string>
+    <plurals name="ask_copy_title"><item quantity="one">Arka wants to copy %1$d item</item><item quantity="other">Arka wants to copy %1$d items</item></plurals>
+    <plurals name="ask_compress_title"><item quantity="one">Arka wants to compress %1$d item</item><item quantity="other">Arka wants to compress %1$d items</item></plurals>
+    <string name="ask_rename_title">Arka wants to change a name</string>
+    <string name="ask_extract_title">Arka wants to extract a ZIP</string>
+    <string name="ask_restore_title">Arka wants to restore something from the trash</string>
+    <string name="ask_hint">Tap to see it whole in Filem. Nothing happens unless you confirm it there.</string>
+    <plurals name="ask_total"><item quantity="one">%1$d file in all · %2$s</item><item quantity="other">%1$d files in all · %2$s</item></plurals>
+    <plurals name="ask_folder"><item quantity="one">Folder with %1$d file · %2$s</item><item quantity="other">Folder with %1$d files · %2$s</item></plurals>
+    <string name="ask_more">And %1$d more, which you can see in the trash.</string>
+    <string name="ask_new_name">New: %1$s</string>
+    <string name="ask_clash">“%1$s” already exists: the new one will be called “%2$s”. Nothing is overwritten.</string>
+    <string name="ask_extension">It changes the type of file: it may stop opening, or open as something it isn\'t.</string>
+    <string name="ask_extract_risk">What is inside comes out as it is. Don\'t open or install anything you don\'t expect.</string>
+    <string name="ask_forever">It will be deleted for good. This can\'t be undone.</string>
+    <string name="ask_no">No</string>
+    <string name="ask_gone">That request is gone, or its files changed. Ask for it again if you need it.</string>
+    <string name="ask_changed">The files changed since you saw them: nothing was done.</string>
+    <string name="ask_done">Done</string>
 </resources>

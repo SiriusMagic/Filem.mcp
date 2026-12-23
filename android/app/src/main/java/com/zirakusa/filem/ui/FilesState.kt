@@ -92,6 +92,11 @@ class FilesState(val store: FileStore, private val prefs: Prefs?, private val sc
     val shown: List<FileItem> get() = receivedSource?.takeIf { (screen as? Screen.CategoryList)?.category == Category.RECEIVED }
         ?.let { src -> items.filter { FileRules.receivedSource(it.path) == src } } ?: items
 
+    /** What an AI asked, to read and decide: on a store as closed as the AI's. */
+    val asks = AskDesk(this, FileStore(store.root, guarded = true, now))
+    /** Ajustes opens on «Conexión IPC con Gateway Hub» (from the notification Arka's request leaves). */
+    var openHub by mutableStateOf(false)
+
     init { store.showHidden = showHidden }
 
     /** The names in the open folder, so «Carpeta nueva» and «Cambiar nombre» can say «ya existe» under the field. */
@@ -212,8 +217,13 @@ class FilesState(val store: FileStore, private val prefs: Prefs?, private val sc
 
     private fun act(block: () -> Unit) = run(reload = true, block = block)
 
+    /** Reads something apart from the screen, off the main thread. */
+    internal fun read(block: () -> Unit) { scope.launch { withContext(io) { block() } } }
+    /** [paths] are no longer there: no longer «Favoritos» either. */
+    internal fun forget(paths: Collection<String>) = setStars(paths, false)
+
     /** A long change with [job]'s progress dialog; «Cancelar» keeps what is done. */
-    private fun work(block: (Progress) -> Unit) {
+    internal fun work(block: (Progress) -> Unit) {
         val p = Progress(); job = p
         run(reload = true, done = { if (job === p) job = null }) { block(p) }
     }

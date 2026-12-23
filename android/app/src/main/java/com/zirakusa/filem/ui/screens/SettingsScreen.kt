@@ -7,6 +7,7 @@ import com.zirakusa.filem.IconCard
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -31,11 +32,13 @@ import com.zirakusa.familia.ui.AccentChoices
 
 /**
  * Ajustes: hidden files, then the family's settings from Stone (module `familia`): Temas y personalización (Filem's
- * green or «Mío», letter size, icon), Pantalla inmersiva, Idioma, Modo MCP (opens Arka), Opiniones y sugerencias and
+ * green or «Mío», letter size, icon), Pantalla inmersiva, Idioma, Conexión IPC con Gateway Hub, Opiniones y sugerencias and
  * Sobre Filem.
  */
 @Composable fun SettingsScreen(state: FilesState, openArka: () -> Unit) {
     var page by rememberSaveable { mutableStateOf<FamiliaPage?>(null) }
+    LaunchedEffect(state.openHub) { if (state.openHub) { page = FamiliaPage.HUB; state.openHub = false } }
+    LaunchedEffect(Unit) { HubIpc.refresh() }
     page?.let { shown ->
         FamiliaPageScreen(shown, { page = it }) {
             LookPage(theme = null, accent = { AccentChoices(listOf(FilemColors.Green), listOf(stringResource(R.string.accent_green)), 0) {} },

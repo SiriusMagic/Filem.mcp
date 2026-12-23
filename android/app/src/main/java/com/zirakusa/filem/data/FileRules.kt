@@ -77,9 +77,25 @@ object FileRules {
         if ('\u0000' in path || '\\' in path) return null
         val parts = path.split('/').filter { it.isNotEmpty() && it != "." }
         if (parts.any { it == ".." }) return null
-        if (parts.firstOrNull() == APP_DIR) return null
+        if (parts.firstOrNull()?.let { same(it, APP_DIR) } == true) return null
         return parts.joinToString("/")
     }
+
+    /**
+     * Folders that belong to one app each (Android gives them on some versions): an AI never gets in, whatever the case or
+     * the invisible characters in the path, which the phone's storage takes as the same folder.
+     */
+    fun isPrivate(path: String): Boolean = path.split('/').let { p -> p.size >= 2 && same(p[0], "Android") && (same(p[1], "data") || same(p[1], "obb")) }
+
+    /** The storage ignores case and invisible characters: «.FILEM» and «.fi\u200Blem» are Filem's own folder too. */
+    private fun same(name: String, own: String) = Normalizer.normalize(name, Normalizer.Form.NFKC).filterNot(::unseen).equals(own, ignoreCase = true)
+    private fun unseen(c: Char) = Character.getType(c).toByte() in UNSEEN || c in "\u034F\u115F\u1160\u17B4\u17B5\u180B\u180C\u180D\u3164\uFFA0\u2800" || c in '\uFE00'..'\uFE0F'
+    private val UNSEEN = setOf(Character.CONTROL, Character.FORMAT, Character.LINE_SEPARATOR, Character.PARAGRAPH_SEPARATOR, Character.PRIVATE_USE)
+
+    /** Characters that hide what a name says or turn its order around («foto\u202Egpj.apk»). */
+    fun hides(name: String) = name.any(::unseen)
+    /** [name] as it is written, with those characters in sight. */
+    fun plain(name: String) = name.map { if (unseen(it)) '\uFFFD' else it }.joinToString("")
 
     fun parent(path: String) = path.substringBeforeLast('/', "")
     fun join(dir: String, name: String) = if (dir.isEmpty()) name else "$dir/$name"

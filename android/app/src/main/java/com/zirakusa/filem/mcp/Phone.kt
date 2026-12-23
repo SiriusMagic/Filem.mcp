@@ -6,19 +6,17 @@ import java.io.File
 import java.security.SecureRandom
 
 /**
- * Something an AI asked that changes files for good or takes them away (send to the trash, move, empty the trash).
- * Nothing happens until the person taps «Confirmar» in the notification on the phone ([ConfirmAsk]).
- * [names] are what the person reads; [target] the destination folder of a move.
+ * Something an AI asked that changes files ([FileTools.ASKING]). It never changes once made, and nothing happens until
+ * the person reads it in Filem and taps «Confirmar» there ([AskLook]). [names]: the paths it is about.
  */
-data class Confirm(val id: String, val tool: String, val args: JSONObject, val names: List<String>, val target: String?, val at: Long) {
-    fun json(): JSONObject = JSONObject().put("id", id).put("tool", tool).put("args", args).put("names", JSONArray(names))
-        .put("target", target ?: JSONObject.NULL).put("at", at)
+data class Confirm(val id: String, val tool: String, val args: JSONObject, val names: List<String>, val at: Long) {
+    fun same(o: Confirm) = json().toString() == o.json().toString()
+    fun json(): JSONObject = JSONObject().put("id", id).put("tool", tool).put("args", args).put("names", JSONArray(names)).put("at", at)
 
     companion object {
-        fun id(): String = ByteArray(12).also(SecureRandom()::nextBytes).joinToString("") { "%02x".format(it) }
+        fun id(): String = ByteArray(16).also(SecureRandom()::nextBytes).joinToString("") { "%02x".format(it) }
         fun from(o: JSONObject) = Confirm(o.getString("id"), o.getString("tool"), o.getJSONObject("args"),
-            o.getJSONArray("names").let { a -> (0 until a.length()).map { a.getString(it) } },
-            o.optString("target").takeIf { !o.isNull("target") && it.isNotEmpty() }, o.getLong("at"))
+            o.getJSONArray("names").let { a -> (0 until a.length()).map { a.getString(it) } }, o.getLong("at"))
     }
 }
 
@@ -39,32 +37,49 @@ interface Phone {
 
 /**
  * The questions waiting for the person, in the app's private folder (never on the shared storage, so no other app can
- * add one). Each one is used once and expires after [TTL_MS].
+ * add one). Few at a time ([PENDING]) and few in a while ([RECENT] every [WINDOW_MS]), so an AI can't flood the phone with
+ * notices. Each one is used once and expires after [TTL_MS].
  */
 class PendingAsks(private val file: File, private val now: () -> Long = System::currentTimeMillis) {
-    fun add(confirm: Confirm) = synchronized(LOCK) { save(alive() + confirm) }
+    /** False: too many. */
+    fun add(confirm: Confirm): Boolean = synchronized(LOCK) {
+        val all = alive(); val recent = times()
+        if (all.size >= PENDING || recent.size >= RECENT) return false
+        save(all + confirm, recent + now()); true
+    }
+
+    fun get(id: String): Confirm? = synchronized(LOCK) { alive().firstOrNull { it.id == id } }
 
     /** The question [id], removed so it can never run twice; null when unknown or expired. */
     fun take(id: String): Confirm? = synchronized(LOCK) {
         val all = alive()
         val found = all.firstOrNull { it.id == id } ?: return null
-        save(all - found)
+        save(all - found, times())
         found
     }
 
     private fun alive(): List<Confirm> = runCatching {
-        val a = JSONArray(file.readText())
+        val a = JSONObject(file.readText()).getJSONArray("asks")
         (0 until a.length()).map { Confirm.from(a.getJSONObject(it)) }
     }.getOrDefault(emptyList()).filter { now() - it.at in 0..TTL_MS }
 
-    private fun save(list: List<Confirm>) {
+    /** When the last ones were asked, answered or not. */
+    private fun times(): List<Long> = runCatching {
+        val a = JSONObject(file.readText()).getJSONArray("times")
+        (0 until a.length()).map(a::getLong)
+    }.getOrDefault(emptyList()).filter { now() - it in 0 until WINDOW_MS }
+
+    private fun save(list: List<Confirm>, times: List<Long>) {
         file.parentFile?.mkdirs()
-        file.writeText(JSONArray(list.map { it.json() }).toString())
+        file.writeText(JSONObject().put("asks", JSONArray(list.map { it.json() })).put("times", JSONArray(times)).toString())
     }
 
     companion object {
         const val TTL_MS = 15 * 60_000L
-        /** One lock for every instance: [ConfirmAsk.pending] makes a new one each time, on the same file. */
+        const val PENDING = 3
+        const val RECENT = 5
+        const val WINDOW_MS = 10 * 60_000L
+        /** One lock for every instance: [AskNotes.pending] makes a new one each time, on the same file. */
         private val LOCK = Any()
     }
 }

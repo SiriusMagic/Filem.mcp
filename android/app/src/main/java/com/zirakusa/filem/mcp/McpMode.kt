@@ -28,12 +28,13 @@ object McpMode {
         prefs = p
         // The old Modo MCP kept a hub token, the relay key and the device id here: gone with it.
         p.edit { listOf("arka", "relay", "device", "redirect", "tokens", "enabled").forEach(::remove) }
-        if (store == null) store = { FileStore(Environment.getExternalStorageDirectory()) }
+        java.io.File(app.filesDir, "mcp_pending.json").delete()   // 1.0.0's questions, answered from the notification
+        if (store == null) store = { FileStore(Environment.getExternalStorageDirectory(), guarded = true) }
         val favorites = Prefs(app)
         phone = object : Phone {
             override fun favorites() = favorites.starred()
             override fun setFavorite(path: String, on: Boolean) = favorites.setStarred(path, on)
-            override fun ask(confirm: Confirm) = ConfirmAsk.post(app, confirm)
+            override fun ask(confirm: Confirm) = AskNotes.post(app, confirm)
         }
     }
 

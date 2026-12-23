@@ -8,8 +8,8 @@
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
     <!-- Tapping an .apk opens the phone's installer (Android asks the user to allow Filem the first time). -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-    <!-- Arka's questions: an AI that wants to send files to the trash, move them or empty the trash only asks, in a
-         notification the person confirms. Without it Filem answers CANNOT_ASK and nothing happens. -->
+    <!-- Arka's questions: an AI that wants to change files only asks, in a notification that opens the
+         question in Filem, where the person confirms. Without it Filem answers CANNOT_ASK and nothing happens. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- «Redireccionar a Hub»: only apps signed with the same key (Gateway Hub) get this permission. -->
     <!-- The family summary (Filem's card in Inicio): only apps signed with the same key may read it. -->
@@ -114,8 +114,5 @@
             android:exported="false" android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
         </provider>
-        <!-- «Confirmar» in the notification Arka's files_trash, files_move and files_trash_empty post: only Filem's own
-             immutable PendingIntent reaches it. -->
-        <receiver android:name=".mcp.ConfirmReceiver" android:exported="false" />
     </application>
 </manifest>

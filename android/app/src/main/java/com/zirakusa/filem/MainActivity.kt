@@ -34,6 +34,9 @@ import com.zirakusa.filem.data.Opener
 import com.zirakusa.filem.data.Openers
 import com.zirakusa.filem.data.Prefs
 import com.zirakusa.filem.data.ZipRules
+import com.zirakusa.familia.hub.HubAsk
+import com.zirakusa.familia.hub.HubIpc
+import com.zirakusa.filem.mcp.AskNotes
 import com.zirakusa.filem.mcp.McpMode
 import com.zirakusa.filem.ui.Actions
 import com.zirakusa.filem.ui.FilemApp
@@ -84,6 +87,11 @@ open class MainActivity : ComponentActivity(), Actions {
         // Listens for the whole life of the screen, but only reads files when it is visible (see schedule).
         contentResolver.registerContentObserver(MediaStore.Files.getContentUri("external"), true, watcher)
         McpMode.load(this)
+        if (pickType == null) {
+            state.asks.pending = AskNotes.pending(this)
+            state.asks.onDecided = { id -> AskNotes.cancel(this, id) }
+            asked(intent)
+        }
         pickType?.let { state.message = getString(R.string.pick_hint) }
         lifecycleScope.launch(Dispatchers.IO) { runCatching { store.emptyTrash(olderThanDays = 30) } }
         setContent {
@@ -97,6 +105,15 @@ open class MainActivity : ComponentActivity(), Actions {
                 }
             }
         }
+    }
+
+    /**
+     * From Filem's own notifications: an AI's question, or Arka's wish to connect. Any app can open this activity: what it
+     * brings only opens a page, never answers a question or turns anything on.
+     */
+    private fun asked(intent: Intent?) {
+        intent?.getStringExtra(ASK)?.let { id -> intent.removeExtra(ASK); state.asks.review(id); return }
+        if (HubAsk.opens(intent)) { intent?.removeExtra(HubAsk.OPEN); state.openHub = true; if (state.screen != Screen.Settings) state.go(Screen.Settings) }
     }
 
     private val freshness = Freshness()
@@ -122,6 +139,7 @@ open class MainActivity : ComponentActivity(), Actions {
     /** «Buscar archivos» (the icon's shortcut) while Filem is already open. */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        if (pickType == null) asked(intent)
         if (intent.action == ACTION_SEARCH && state.screen != Screen.Search) state.go(Screen.Search)
     }
 
@@ -129,6 +147,7 @@ open class MainActivity : ComponentActivity(), Actions {
 
     override fun onResume() {
         super.onResume()
+        HubIpc.refresh()
         val now = hasPermission()
         if (now && !granted) state.refresh()
         granted = now
@@ -234,6 +253,11 @@ open class MainActivity : ComponentActivity(), Actions {
     override fun openArka() {
         val open = packageManager.getLaunchIntentForPackage("com.zirakusa.gatewayhub")
         if (open != null) startActivity(open) else Toast.makeText(this, R.string.mcp_no_arka, Toast.LENGTH_LONG).show()
+    }
+
+    companion object {
+        /** What an AI asked, to read and decide ([com.zirakusa.filem.mcp.PendingAsks]). */
+        const val ASK = "ask"
     }
 }
 

@@ -8,12 +8,12 @@
 - La Papelera es una carpeta oculta (.filem) de tu almacenamiento interno. Lo que mandas ahí se puede restaurar durante 30 días; después, o si vacías la Papelera, se borra para siempre. Restaurar nunca reemplaza un archivo: si el nombre ya está ocupado, vuelve como «nombre (1)».
 - «Liberar espacio» solo lee: lista los archivos grandes, antiguos y duplicados (compara el contenido de cada archivo, en el teléfono). Lo que tú marques va a la Papelera, nunca se borra directamente.
 - Comprimir y extraer ZIP se hace en el teléfono. Extraer siempre crea una carpeta nueva y nunca sobrescribe nada.
-- Notificaciones: {app} solo las usa para preguntarte antes de que Arka mande algo a la Papelera, lo mueva o vacíe la Papelera.
+- Notificaciones: {app} solo las usa para avisarte de lo que Arka quiere cambiar o de que pide conectarse. No llevan rutas ni botones que actúen: abren {app}.
 
 ## Conexión con Arka (apagada de fábrica)
 - Solo si la enciendes en Ajustes › Conexión IPC con Gateway Hub, Arka (Gateway Hub), en este mismo teléfono y con la misma firma, puede usar las herramientas de {app} por IPC firmado de Android: sin puertos ni enlace público.
-- Arka puede listar, buscar, leer textos pequeños, mirar dentro de un ZIP y ver las listas de «Liberar espacio». Con permiso de escritura puede además crear carpetas, renombrar, copiar, comprimir, extraer, restaurar de la Papelera y marcar favoritos.
-- Mandar a la Papelera, mover y vaciar la Papelera nunca pasan solos: {app} te lo pregunta en una notificación y solo ocurre si tocas «Confirmar» (la pregunta caduca a los 15 minutos). Si las notificaciones están apagadas, no se puede preguntar y no pasa nada.
+- Arka puede listar, buscar, leer textos pequeños, mirar dentro de un ZIP y ver las listas de «Liberar espacio». Los códigos, contraseñas, tarjetas y cuentas que se reconocen en esos textos salen tapados (uno escrito de una forma no prevista puede verse). Puede además crear carpetas y marcar favoritos. No entra en las carpetas privadas de otras apps ni comparte o instala nada.
+- Mover, renombrar, copiar, comprimir, extraer, mandar a la Papelera, restaurar y vaciarla nunca pasan solos: una notificación abre {app}, donde ves las rutas completas y cuántos archivos son, y solo ocurre si tocas «Confirmar» allí (la pregunta caduca a los 15 minutos). Si las notificaciones están apagadas, no se puede preguntar y no pasa nada.
 - {app} anota solo cuándo, qué herramienta y el resultado de cada llamada; nunca los argumentos ni las respuestas.
 
 ## Otros
