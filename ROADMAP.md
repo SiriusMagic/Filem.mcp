@@ -1,5 +1,6 @@
 # Pendiente
 
+- Probar en un teléfono real lo de 1.0.1: las notificaciones de lo que pide Arka, su confirmación con carpetas grandes y la conexión que caduca.
 - Carpeta segura (como la Bóveda de Luma, con el bloqueo del teléfono).
 - Miniaturas de video y PDF; tema claro.
 - Tarjeta SD y USB en «Todo el almacenamiento».

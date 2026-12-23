@@ -298,6 +298,12 @@ class McpTest {
             assertEquals(p, "BAD_PATH", code(writer, "files_copy", JSONObject().put("paths", JSONArray().put("Download/informe.txt")).put("to", p)))
             assertEquals(p, "BAD_PATH", code(writer, "files_create_folder", JSONObject().put("path", p).put("name", "x")))
         }
+        listOf("Android", "ANDROID", "Andr\u200Boid").forEach { p ->
+            File(root, p).mkdirs(); val many = JSONObject().put("paths", JSONArray().put(p))
+            listOf("files_copy", "files_move").forEach { t -> assertEquals("BAD_PATH", code(writer, t, JSONObject(many.toString()).put("to", "Download"))) }
+            assertEquals("BAD_PATH", code(writer, "files_compress", many)); assertEquals("BAD_PATH", code(writer, "files_trash", many))
+            assertEquals("BAD_PATH", code(writer, "files_rename", JSONObject().put("path", p).put("new_name", "x")))
+        }
         // Lists don't follow links nor show what is private, and a copy of the folder doesn't take what a link leads to.
         assertEquals(0, ok(reader, "files_list", JSONObject().put("path", "DCIM")).getInt("total"))
         assertEquals(1, ok(reader, "files_list", JSONObject().put("path", "Android")).getInt("total"))

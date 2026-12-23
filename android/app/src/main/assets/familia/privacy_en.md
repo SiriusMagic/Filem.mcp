@@ -11,7 +11,7 @@
 - Notifications: {app} only uses them to tell you what Arka wants to change or that it asks to connect. They carry no paths and no buttons that act: they open {app}.
 
 ## Connection with Arka (off by default)
-- Only if you turn it on in Settings › IPC connection with Gateway Hub can Arka (Gateway Hub), on this same phone and with the same signature, use {app}'s tools over signed Android IPC: no ports, no public link.
+- Only if you turn it on in Settings › IPC connection with Gateway Hub can Arka (Gateway Hub), on this same phone and with the same signature, use {app}'s tools over signed Android IPC: no ports, no public link. Only you can turn it on, inside {app}, and it turns itself off after the 1, 7 or 30 days you choose.
 - Arka can list, search, read small text files, look inside a ZIP and see the "Free up space" lists. Codes, passwords, cards and accounts recognised in those texts are hidden (one written in an unforeseen way may show). It can also create folders and star favourites. It does not enter other apps' private folders, nor share or install anything.
 - Moving, renaming, copying, compressing, extracting, sending to the trash, restoring and emptying it never happen on their own: a notification opens {app}, where you see the whole paths and how many files they are, and they only happen if you tap "Confirm" there (the question expires after 15 minutes). If notifications are off, it cannot ask and nothing happens.
 - {app} only notes when, which tool and the result of each call; never the arguments or the answers.

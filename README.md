@@ -22,9 +22,11 @@ Administrador de archivos para Android con servidor MCP, de la familia de Stone,
 - **Elegir archivo:** otras apps (Reloj › Añadir nuevo) abren Filem para escoger un archivo, que se les entrega al tocarlo
   (o varios, si la app los pide).
 - **Herramientas para Arka (IPC firmado):** Claude, ChatGPT o Gateway Hub pueden listar, buscar, leer textos pequeños, mirar
-  dentro de un ZIP y ver archivos grandes, antiguos y duplicados; con permiso de escritura, crear carpetas, renombrar,
-  copiar, comprimir, extraer, restaurar de la papelera y marcar favoritos. **Mandar a la papelera, mover y vaciar la
-  papelera siempre te lo preguntan** en una notificación del teléfono; sin notificaciones, no pasa nada. Herramientas `files_*`.
+  dentro de un ZIP y ver archivos grandes, antiguos y duplicados, crear
+  carpetas y marcar favoritos. **Renombrar, copiar, mover, comprimir, extraer y todo lo de la papelera solo lo proponen:** lo
+  lees completo y lo confirmas dentro de Filem; sin notificaciones, no pasa nada. Los códigos y claves de los textos salen
+  tapados. Solo tú enciendes la conexión, por 1, 7 o 30 días. Herramientas `files_*`.
+- **La 1.0.1 aún no se ha probado en un teléfono real**, solo con pruebas unitarias y de pantalla.
 - Sin permiso de internet, sin anuncios, sin cuentas ni nube. Licencia Apache 2.0 (`LICENSE`).
 - APK: `android/Filem-<versión>.apk` (en Git LFS).
 

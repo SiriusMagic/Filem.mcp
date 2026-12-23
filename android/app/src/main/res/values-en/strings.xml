@@ -200,7 +200,7 @@
     <string name="ask_hint">Tap to see it whole in Filem. Nothing happens unless you confirm it there.</string>
     <plurals name="ask_total"><item quantity="one">%1$d file in all · %2$s</item><item quantity="other">%1$d files in all · %2$s</item></plurals>
     <plurals name="ask_folder"><item quantity="one">Folder with %1$d file · %2$s</item><item quantity="other">Folder with %1$d files · %2$s</item></plurals>
-    <string name="ask_more">And %1$d more, which you can see in the trash.</string>
+    <string name="ask_more">The rest is in the trash: %1$d.</string>
     <string name="ask_new_name">New: %1$s</string>
     <string name="ask_clash">“%1$s” already exists: the new one will be called “%2$s”. Nothing is overwritten.</string>
     <string name="ask_extension">It changes the type of file: it may stop opening, or open as something it isn\'t.</string>

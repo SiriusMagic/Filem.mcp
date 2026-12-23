@@ -200,7 +200,7 @@
     <string name="ask_hint">Toca para verlo entero en Filem. No pasa nada si no lo confirmas allí.</string>
     <plurals name="ask_total"><item quantity="one">%1$d archivo en total · %2$s</item><item quantity="many">%1$d archivos en total · %2$s</item><item quantity="other">%1$d archivos en total · %2$s</item></plurals>
     <plurals name="ask_folder"><item quantity="one">Carpeta con %1$d archivo · %2$s</item><item quantity="many">Carpeta con %1$d archivos · %2$s</item><item quantity="other">Carpeta con %1$d archivos · %2$s</item></plurals>
-    <string name="ask_more">Y %1$d más, que puedes ver en la Papelera.</string>
+    <string name="ask_more">El resto está en la Papelera: %1$d.</string>
     <string name="ask_new_name">Nuevo: %1$s</string>
     <string name="ask_clash">Ya existe «%1$s»: el nuevo se llamará «%2$s». No se sobrescribe nada.</string>
     <string name="ask_extension">Cambia el tipo de archivo: puede dejar de abrirse, o abrirse como algo que no es.</string>

@@ -137,9 +137,11 @@ object MoreTools {
         else -> throw FileFailure("UNKNOWN_TOOL", "No tool called «$name».")
     }
 
-    /** The checked paths of [list]: everything exists, and none is the whole storage. */
+    /** The checked paths of [list]: everything exists, and none is the whole storage nor holds what is private. */
     private fun items(list: List<String>, store: FileStore) = list.map { store.info(it).path }.distinct().also {
         if (it.any(String::isEmpty)) throw FileFailure("BAD_PATH", "The storage itself cannot be used here.")
+        // «Android» whole would take the other apps' private folders along, to where they can be read.
+        if ((it + list.mapNotNull(FileRules::cleanPath)).any { p -> FileRules.isPrivate("$p/data") }) throw FileFailure("BAD_PATH", "The «Android» folder cannot be used here.")
     }
     private fun folder(path: String, store: FileStore) = store.info(path).also { if (!it.isDir) throw FileFailure("NOT_A_FOLDER", "«$path» is a file.") }.path
 

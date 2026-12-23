@@ -1,3 +1,44 @@
+# Filem 1.0.1: Arka propone, tú confirmas dentro de Filem
+
+> **No probado en un teléfono real.** Pasa las pruebas en el ordenador, con archivos inventados y ataques simulados.
+>
+> **Reduce el riesgo, no lo elimina.** Los códigos en los textos se reconocen por patrones: uno escrito de una forma no
+> prevista (o codificado) puede verse, y **los nombres de los archivos salen tal cual**, porque hacen falta para
+> encontrarlos. Una app con permiso de **accesibilidad** puede leer la pantalla y tocar por ti, y otra con «Acceso a todos
+> los archivos» puede cambiarlos sin pasar por aquí: contra eso Filem no puede hacer nada.
+
+**Lo que pide la IA**
+- **Renombrar, copiar, mover, comprimir, extraer, mandar a la Papelera, restaurar y vaciarla: todo se confirma dentro de
+  Filem.** Antes, renombrar, copiar, comprimir, extraer y restaurar pasaban solos, y lo demás se confirmaba con un botón
+  en la notificación, que otra app con acceso a notificaciones podía pulsar. Ese botón ya no existe.
+- Ves las rutas completas, cuántos archivos son y cuánto ocupan, el destino, y el nombre nuevo si el suyo está ocupado
+  (nada se sobrescribe). Avisa si cambia el tipo de archivo; los caracteres invisibles de un nombre se ven como «�».
+- Si algo cambia después de verlo (un archivo, lo que hay en una carpeta, la petición), no se hace nada. Vaciar la
+  Papelera borra solo lo que viste.
+- La notificación no lleva rutas. Como mucho 3 peticiones esperando y 5 cada diez minutos (`TOO_MANY`); caducan en 15 minutos.
+- Crear una carpeta sigue siendo inmediato, porque no pisa nada (no puede ser oculta: una «.nomedia» escondería tus fotos), y
+  marcar favoritos también. La IA no puede compartir archivos ni instalar APK: no hay herramienta.
+
+**Lo que puede leer**
+- **El texto que se lee para Arka pasa por el detector de códigos de SMS:** claves, códigos, tarjetas y cuentas salen
+  como `••••••`, y la respuesta lo dice (`hidden`). En un archivo llamado «claves» se tapa más. También puede tapar algún
+  número que no era secreto; en Filem lo sigues viendo entero.
+- Ninguna ruta sale del almacenamiento ni entra en la carpeta propia de Filem o en las privadas de otras apps
+  (`Android/data`, `Android/obb`), ni puede mover o copiar la carpeta `Android` entera: se rechazan `..`, rutas absolutas, `content://`, enlaces simbólicos y las mismas
+  carpetas escritas con mayúsculas o caracteres invisibles, que el teléfono toma por iguales.
+- `files_duplicates` ya no da el SHA-256: con él se podía adivinar el contenido de un texto muy corto.
+- La lista de la Papelera está en el almacenamiento compartido: una falsificada por otra app ya no puede hacer que Filem
+  borre o mueva algo de fuera de la Papelera.
+
+**Conexión con Arka**
+- **Solo tú la enciendes, dentro de Filem** (Ajustes › Conexión IPC con Gateway Hub). Arka solo puede pedirlo con una
+  notificación que abre esa pantalla.
+- **Dura 1, 7 o 30 días** (7 de fábrica). **Al actualizar queda apagada** y la app lo explica una vez.
+- **Toda petición va firmada**, siempre. Las versiones de Arka que no firman (0.8.3 y anteriores) dejan de funcionar.
+
+**Lo que pierdes:** un toque más para cada cambio que pida la IA, y encender de nuevo la conexión cada cierto tiempo. Si usas
+una app que pinta sobre la pantalla (un filtro de luz azul), esos toques no cuentan mientras esté encima.
+
 # Filem 1.0.0: comprimir, liberar espacio y Arka pregunta antes
 
 > **Actualizar desde 0.11.3 pide desinstalar una vez.** La clave de firma cambió, así que Android no deja instalar

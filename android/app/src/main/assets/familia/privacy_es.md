@@ -11,7 +11,7 @@
 - Notificaciones: {app} solo las usa para avisarte de lo que Arka quiere cambiar o de que pide conectarse. No llevan rutas ni botones que actúen: abren {app}.
 
 ## Conexión con Arka (apagada de fábrica)
-- Solo si la enciendes en Ajustes › Conexión IPC con Gateway Hub, Arka (Gateway Hub), en este mismo teléfono y con la misma firma, puede usar las herramientas de {app} por IPC firmado de Android: sin puertos ni enlace público.
+- Solo si la enciendes en Ajustes › Conexión IPC con Gateway Hub, Arka (Gateway Hub), en este mismo teléfono y con la misma firma, puede usar las herramientas de {app} por IPC firmado de Android: sin puertos ni enlace público. Solo tú puedes encenderla, dentro de {app}, y se apaga sola a los 1, 7 o 30 días que elijas.
 - Arka puede listar, buscar, leer textos pequeños, mirar dentro de un ZIP y ver las listas de «Liberar espacio». Los códigos, contraseñas, tarjetas y cuentas que se reconocen en esos textos salen tapados (uno escrito de una forma no prevista puede verse). Puede además crear carpetas y marcar favoritos. No entra en las carpetas privadas de otras apps ni comparte o instala nada.
 - Mover, renombrar, copiar, comprimir, extraer, mandar a la Papelera, restaurar y vaciarla nunca pasan solos: una notificación abre {app}, donde ves las rutas completas y cuántos archivos son, y solo ocurre si tocas «Confirmar» allí (la pregunta caduca a los 15 minutos). Si las notificaciones están apagadas, no se puede preguntar y no pasa nada.
 - {app} anota solo cuándo, qué herramienta y el resultado de cada llamada; nunca los argumentos ni las respuestas.
