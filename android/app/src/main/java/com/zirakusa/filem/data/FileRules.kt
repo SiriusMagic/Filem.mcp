@@ -103,8 +103,10 @@ object FileRules {
     fun category(name: String): Category? {
         val ext = name.substringAfterLast('.', "").lowercase()
         if (ext.isEmpty() || ext == name.lowercase()) return null
-        return Category.entries.firstOrNull { ext in it.extensions }
+        return Category.byExtension(ext)
     }
+    /** The extensions that [category] gives to [of]. */
+    fun extensions(of: Category): Set<String> = of.extensions.filterTo(HashSet()) { Category.byExtension(it) == of }
 
     /** Folders first, then the chosen order; names compare naturally ("2" before "10") and without case. */
     fun sorted(items: List<FileItem>, sort: Sort): List<FileItem> {
@@ -119,17 +121,24 @@ object FileRules {
         return items.sortedWith(compareByDescending<FileItem> { it.isDir }.then(directed))
     }
 
+    /** "2" before "10", without case. Runs of digits compare as numbers, whatever their length; it makes no garbage, as it runs for every pair of a long folder. */
     fun natural(a: String, b: String): Int {
-        val ra = Regex("\\d+|\\D+").findAll(a.lowercase()).map { it.value }.toList()
-        val rb = Regex("\\d+|\\D+").findAll(b.lowercase()).map { it.value }.toList()
-        for (i in 0 until minOf(ra.size, rb.size)) {
-            val x = ra[i]; val y = rb[i]
-            val c = if (x[0].isDigit() && y[0].isDigit()) x.trimStart('0').length.compareTo(y.trimStart('0').length)
-                .takeIf { it != 0 } ?: x.trimStart('0').compareTo(y.trimStart('0')) else x.compareTo(y)
-            if (c != 0) return c
+        var i = 0; var j = 0
+        while (i < a.length && j < b.length) {
+            val x = low(a[i]); val y = low(b[j])
+            if (x in '0'..'9' && y in '0'..'9') {
+                while (i < a.length && a[i] == '0') i++
+                while (j < b.length && b[j] == '0') j++
+                val si = i; val sj = j
+                while (i < a.length && a[i] in '0'..'9') i++
+                while (j < b.length && b[j] in '0'..'9') j++
+                if (i - si != j - sj) return (i - si).compareTo(j - sj)
+                for (k in 0 until i - si) if (a[si + k] != b[sj + k]) return a[si + k].compareTo(b[sj + k])
+            } else { if (x != y) return x.compareTo(y); i++; j++ }
         }
-        return ra.size.compareTo(rb.size)
+        return (a.length - i).compareTo(b.length - j)
     }
+    private fun low(c: Char) = if (c < '\u0080') { if (c in 'A'..'Z') c + 32 else c } else c.lowercaseChar()
 
     /** Lower case and without accents, so «cancion» finds «Canción». */
     fun fold(text: String): String = Normalizer.normalize(text.lowercase(Locale.ROOT), Normalizer.Form.NFD)

@@ -3,6 +3,8 @@
 - Lee `ARQUITECTURA.md` y abre solo los archivos que necesites.
 - Pruebas: `cd android && ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleRelease` (debe pasar todo).
   Nunca desactives ni saltes una prueba. Lint sin avisos nuevos.
+- Motor en Rust (`android/motor`): lo compila Gradle con `cargo ndk` y sus pruebas corren con las de la app (con `7z` y `zstd` instalados prueban
+  también esos formatos). Kotlin comprueba cada ruta antes de dársela; el motor no abre red y sus fallos salen como `FileFailure`.
 - Cada versión: sube `versionCode` y `versionName`, copia el APK a `android/Filem-<versión>.apk` (borra el anterior)
   y anótalo en `CHANGELOG.md`.
 - Seguridad de rutas: todo pasa por `FileStore.file()` / `FileRules.cleanPath()`. Nada fuera del almacenamiento ni dentro

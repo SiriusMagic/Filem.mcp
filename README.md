@@ -10,8 +10,11 @@ Administrador de archivos para Android con servidor MCP, de la familia de Stone,
 - **Carpetas:** lista o cuadrícula, ordenar por nombre/fecha/tamaño/tipo, carpeta nueva, cambiar nombre (avisa si cambia la
   extensión), copiar y mover («Pegar aquí», con progreso y «Cancelar»; nunca sobrescribe), compartir, favoritos,
   información y papelera (30 días, con búsqueda; restaurar nunca reemplaza un archivo).
-- **ZIP:** comprimir, ver por dentro sin extraer y extraer a una carpeta nueva. Nunca sobrescribe; rechaza rutas que salen
-  de la carpeta («..», absolutas) y bombas ZIP. Solo ZIP sin contraseña.
+- **Archivos comprimidos:** comprimir en ZIP, y ver por dentro sin extraer o extraer a una carpeta nueva ZIP, 7z y TAR (también
+  `.tar.gz`, `.tar.bz2`, `.tar.xz`, `.tar.zst` y un archivo suelto en `.gz`, `.bz2`, `.xz` o `.zst`). Nunca sobrescribe; rechaza
+  rutas que salen de la carpeta («..», absolutas), enlaces y bombas. Sin contraseña y sin RAR.
+- **Motor en Rust** (`android/motor`): listar, buscar, repetidos, comprimir y extraer usan todos los núcleos y casi no dejan
+  basura en memoria. Kotlin hace las pantallas y los permisos.
 - **Almacenamiento y «Liberar espacio»:** qué ocupa cada tipo y listas de archivos grandes, antiguos y duplicados (por
   contenido, SHA-256). Lo que marques va a la Papelera; en duplicados siempre queda una copia.
 - **Buscar:** por nombre, sin importar acentos, con filtros de tipo, fecha y orden, campo abajo e historial (20). Atajo
@@ -22,11 +25,11 @@ Administrador de archivos para Android con servidor MCP, de la familia de Stone,
 - **Elegir archivo:** otras apps (Reloj › Añadir nuevo) abren Filem para escoger un archivo, que se les entrega al tocarlo
   (o varios, si la app los pide).
 - **Herramientas para Arka (IPC firmado):** Claude, ChatGPT o Gateway Hub pueden listar, buscar, leer textos pequeños, mirar
-  dentro de un ZIP y ver archivos grandes, antiguos y duplicados, crear
+  dentro de un archivo comprimido y ver archivos grandes, antiguos y duplicados, crear
   carpetas y marcar favoritos. **Renombrar, copiar, mover, comprimir, extraer y todo lo de la papelera solo lo proponen:** lo
   lees completo y lo confirmas dentro de Filem; sin notificaciones, no pasa nada. Los códigos y claves de los textos salen
   tapados. Solo tú enciendes la conexión, por 1, 7 o 30 días. Herramientas `files_*`.
-- **La 1.0.1 aún no se ha probado en un teléfono real**, solo con pruebas unitarias y de pantalla.
+- **La 1.1.0 aún no se ha probado en un teléfono real**, solo con pruebas unitarias y de pantalla.
 - Sin permiso de internet, sin anuncios, sin cuentas ni nube. Licencia Apache 2.0 (`LICENSE`).
 - APK: `android/Filem-<versión>.apk` (en Git LFS).
 

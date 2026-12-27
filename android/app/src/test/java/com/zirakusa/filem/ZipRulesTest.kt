@@ -8,7 +8,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The pure ZIP rules: which entry names are safe, the bomb guard, proposed names and the levels of «Ver contenido». */
+/** The pure ZIP rules: which entry names are safe, proposed names and the levels of «Ver contenido». */
 class ZipRulesTest {
     @Test fun entriesThatWouldLeaveTheFolderAreRefused() {
         listOf("../evil.txt", "a/../../evil.txt", "/etc/passwd", "\\windows\\x.dll", "C:\\x.txt", "c:/x.txt", "..",
@@ -24,20 +24,16 @@ class ZipRulesTest {
         assertEquals("..a/b..", ZipRules.safeEntry("..a/b.."))
     }
 
-    @Test fun bombsAreSpotted() {
-        assertFalse(ZipRules.tooInflated(500_000, 10))                  // small entries may compress a lot
-        assertFalse(ZipRules.tooInflated(10_000_000, 1_000_000))       // 10×: normal
-        assertTrue(ZipRules.tooInflated(300_000_000, 1_000_000))       // 300×: a bomb
-        assertTrue(ZipRules.tooInflated(2_000_000, -1))                // unknown compressed size past 1 MiB
-    }
-
     @Test fun proposedNames() {
         assertEquals("Fotos.zip", ZipRules.proposedName(listOf("Fotos")))
         assertEquals("informe.zip", ZipRules.proposedName(listOf("informe.pdf")))
         assertEquals(".config.zip", ZipRules.proposedName(listOf(".config")))
         assertEquals("Archivos.zip", ZipRules.proposedName(listOf("a.txt", "b.txt"), "Archivos"))
         assertEquals("viaje", ZipRules.folderFor("viaje.zip"))
+        assertEquals("viaje", ZipRules.folderFor("viaje.tar.gz")); assertEquals("mis.fotos", ZipRules.folderFor("mis.fotos.7Z")); assertEquals("notas.txt", ZipRules.folderFor("notas.txt.gz"))
         assertTrue(ZipRules.isZip("A.ZIP")); assertFalse(ZipRules.isZip("a.rar"))
+        listOf("a.zip", "A.7Z", "a.tar", "a.tar.gz", "a.tgz", "a.tar.zst", "a.txt.xz", "a.bz2").forEach { assertTrue(it, ZipRules.opens(it)) }
+        listOf("a.rar", "zip", "a.zip.txt", "a", "a.apk").forEach { assertFalse(it, ZipRules.opens(it)) }
     }
 
     @Test fun levelsOfAnArchive() {

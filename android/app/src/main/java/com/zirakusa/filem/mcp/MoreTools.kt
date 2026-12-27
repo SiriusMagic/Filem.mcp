@@ -40,11 +40,11 @@ object MoreTools {
         Tool("files_compress", "Ask the person to compress files and folders into a new .zip (next to the first one, or in «to»). Never " +
             "overwrites: a taken name gets ' (1)'. " + FileTools.ONLY_ASKS, true, schema("paths" to strings("What to compress (up to 50)."),
             "name" to str("Name of the .zip (optional)."), "to" to str("Folder for the .zip (optional)."), required = listOf("paths"))),
-        Tool("files_extract", "Ask the person to extract a .zip into a new folder named after it (next to it, or inside «to»). Never " +
-            "overwrites; entries that would leave the folder, bombs and encrypted ZIPs are refused. " + FileTools.ONLY_ASKS, true,
+        Tool("files_extract", "Ask the person to extract an archive (.zip, .7z, .tar, .tar.gz/.bz2/.xz/.zst or a single .gz/.bz2/.xz/.zst; not .rar) into a new folder named after it (next to it, or inside «to»). Never " +
+            "overwrites; entries that would leave the folder, bombs and archives with a password are refused. " + FileTools.ONLY_ASKS, true,
             schema(PATH, "to" to str("Folder where the new folder goes (optional)."), required = listOf("path"))),
-        Tool("files_archive_list", "The entries inside a .zip without extracting it: name, folder or file, size and " +
-            "compressed size. «safe» false marks an entry Filem would refuse to extract.", false,
+        Tool("files_archive_list", "The entries inside a .zip, .7z or .tar (also .gz, .bz2, .xz, .zst) without extracting it: name, folder or file, size and " +
+            "compressed size (absent when the archive does not say). «safe» false marks an entry Filem would refuse to extract.", false,
             schema(PATH, LIMIT, FileTools.OFFSET, required = listOf("path"))),
         Tool("files_large", "Files of at least «min_mb» MB (default 50), biggest first, with their total. Read only: " +
             "to free space, files_trash (the person confirms).", false, schema("min_mb" to int("1–100000 MB (default 50)."), LIMIT)),
@@ -106,8 +106,8 @@ object MoreTools {
             val entries = Archives(store).list(text(args, "path", PATH_MAX, required = true)!!)
             val offset = FileTools.offset(args)
             JSONObject().put("total", entries.size).put("items", JSONArray(entries.drop(offset).take(limit(args)).map {
-                JSONObject().put("name", it.name).put("kind", if (it.isDir) "folder" else "file").put("size", it.size)
-                    .put("compressed", it.compressed).put("safe", it.safe)
+                JSONObject().put("name", it.name).put("kind", if (it.isDir) "folder" else "file").put("size", it.size.takeIf { n -> n >= 0 })
+                    .put("compressed", it.compressed.takeIf { n -> n >= 0 }).put("safe", it.safe)
             }))
         }
         "files_large" -> {

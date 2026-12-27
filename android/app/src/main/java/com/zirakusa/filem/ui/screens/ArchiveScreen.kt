@@ -30,7 +30,7 @@ import com.zirakusa.filem.ui.theme.FilemColors
 import com.zirakusa.familia.ui.FamiliaEmptyState
 import com.zirakusa.familia.ui.FamiliaErrorState
 
-/** «Ver contenido»: the folders and files inside a ZIP, without extracting them, and «Extraer» (to a new folder). */
+/** «Ver contenido»: the folders and files inside a ZIP, 7z or TAR, without extracting them, and «Extraer» (to a new folder). */
 @Composable fun ArchiveScreen(state: FilesState, screen: Screen.Archive) {
     val name = screen.path.substringAfterLast('/')
     val nodes = ZipRules.level(state.archive, screen.inside)
@@ -60,7 +60,7 @@ import com.zirakusa.familia.ui.FamiliaErrorState
                         }
                         Column(Modifier.weight(1f).padding(start = 14.dp)) {
                             Text(node.name, maxLines = 1, overflow = TextOverflow.Ellipsis, color = FilemColors.Text, fontSize = 17.sp)
-                            if (!node.isDir) Text(FileRules.size(node.size), color = FilemColors.Muted, fontSize = 13.sp)
+                            if (!node.isDir && node.size >= 0) Text(FileRules.size(node.size), color = FilemColors.Muted, fontSize = 13.sp)
                         }
                     }
                 }

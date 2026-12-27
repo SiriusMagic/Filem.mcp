@@ -1,8 +1,5 @@
 package com.zirakusa.filem.data
 
-import java.io.File
-import java.security.MessageDigest
-
 /** The three lists of «Liberar espacio». */
 enum class CleanKind(val key: String) { LARGE("large"), OLD("old"), DUPLICATES("duplicates") }
 
@@ -28,8 +25,9 @@ object CleanupRules {
 
     fun mb(value: Int) = value * 1000L * 1000L
 
+    fun oldBefore(days: Int, now: Long) = now - days * 86_400_000L
     fun isOld(item: FileItem, days: Int, now: Long) =
-        !item.isDir && item.category in OLD_CATEGORIES && item.modified <= now - days * 86_400_000L
+        !item.isDir && item.category in OLD_CATEGORIES && item.modified <= oldBefore(days, now)
 
     /** Preselection of a group: every copy except the newest (the first). Never all of them. */
     fun extras(group: DuplicateGroup): Set<String> = group.files.drop(1).map { it.path }.toSet()
@@ -54,37 +52,15 @@ object CleanupRules {
 class Cleanup(private val store: FileStore, private val now: () -> Long = System::currentTimeMillis) {
 
     /** Files of [minBytes] or more, biggest first. */
-    fun large(minBytes: Long, limit: Int = 500): List<FileItem> =
-        store.allFiles().filter { it.size >= minBytes }.sortedByDescending { it.size }.take(limit)
+    fun large(minBytes: Long, limit: Int = 500): List<FileItem> = store.files(minBytes, order = Motor.Order.BIGGEST, limit = limit)
 
     /** Photos, videos, audio, documents and APKs not changed in [days] days, oldest first. */
-    fun old(days: Int, limit: Int = 500): List<FileItem> =
-        store.allFiles().filter { CleanupRules.isOld(it, days, now()) }.sortedBy { it.modified }.take(limit)
+    fun old(days: Int, limit: Int = 500): List<FileItem> = store.files(extensions = CleanupRules.OLD_CATEGORIES.flatMap(FileRules::extensions).toSet(),
+        until = CleanupRules.oldBefore(days, now()), order = Motor.Order.OLDEST, limit = limit)
 
     /**
-     * Files with the same content: first grouped by size (empty files skipped), then by SHA-256 of the whole file, so
-     * two different files are never called copies. Biggest waste first.
+     * Files with the same content: first grouped by size (empty files skipped), then by the SHA-256 of how they start and
+     * then of the whole file, so two different files are never called copies. Biggest waste first.
      */
-    fun duplicates(limit: Int = 200, progress: Progress = Progress()): List<DuplicateGroup> {
-        val bySize = store.allFiles().filter { it.size > 0 }.groupBy { it.size }.filterValues { it.size > 1 }
-        progress.totalItems = bySize.values.sumOf { it.size }
-        val groups = ArrayList<DuplicateGroup>()
-        for ((size, sameSize) in bySize) {
-            val byHash = sameSize.groupBy { item -> progress.check(); hash(store.file(item.path)).also { progress.items++ } }
-            byHash.forEach { (h, files) ->
-                if (h.isNotEmpty() && files.size > 1) groups += DuplicateGroup(h, size, files.sortedByDescending { it.modified })
-            }
-        }
-        return groups.sortedByDescending { it.wasted }.take(limit)
-    }
-
-    /** SHA-256 in hex; empty when the file cannot be read (it then matches nothing). */
-    private fun hash(f: File): String = runCatching {
-        val digest = MessageDigest.getInstance("SHA-256")
-        f.inputStream().use { input ->
-            val buf = ByteArray(64 * 1024)
-            while (true) { val n = input.read(buf); if (n < 0) break; digest.update(buf, 0, n) }
-        }
-        digest.digest().joinToString("") { "%02x".format(it) }
-    }.getOrDefault("")
+    fun duplicates(limit: Int = 200, progress: Progress = Progress()): List<DuplicateGroup> = store.duplicates(limit, progress)
 }

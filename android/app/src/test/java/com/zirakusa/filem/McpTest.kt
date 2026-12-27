@@ -67,6 +67,14 @@ class McpTest {
         assertEquals("filem", rpc(reader, "initialize").getJSONObject("serverInfo").getString("name"))
     }
 
+    @Test fun archivesOfOtherKinds() {
+        java.util.zip.GZIPOutputStream(File(root, "Download/nota.txt.gz").outputStream()).use { it.write("hola".toByteArray()) }
+        val inside = ok(reader, "files_archive_list", JSONObject().put("path", "Download/nota.txt.gz")).getJSONArray("items").getJSONObject(0)
+        assertEquals("nota.txt", inside.getString("name")); assertFalse("the archive does not say", inside.has("size"))
+        File(root, "Download/a.rar").writeText("Rar!")
+        assertEquals("NOT_A_ZIP", code(reader, "files_archive_list", JSONObject().put("path", "Download/a.rar")))
+    }
+
     @Test fun goodCalls() {
         assertEquals(2, ok(reader, "files_list").getInt("total"))
         assertEquals("Hola Filem", ok(reader, "files_read_text", JSONObject().put("path", "Download/informe.txt")).getString("text"))

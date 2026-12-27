@@ -1,10 +1,11 @@
 # Pendiente
 
-- Probar en un teléfono real lo de 1.0.1: las notificaciones de lo que pide Arka, su confirmación con carpetas grandes y la conexión que caduca.
+- Probar en un teléfono real el motor en Rust de la 1.1.0 (velocidad y archivos grandes) y lo de 1.0.1: las notificaciones de lo que pide Arka, su confirmación con carpetas grandes y la conexión que caduca.
 - Carpeta segura (como la Bóveda de Luma, con el bloqueo del teléfono).
 - Miniaturas de video y PDF; tema claro.
 - Tarjeta SD y USB en «Todo el almacenamiento».
-- RAR, 7z, tar y gz, y ZIP con contraseña: hacen falta bibliotecas (revisar su licencia); hoy solo ZIP sin contraseña.
+- Archivos con contraseña, y RAR: el lector libre que hay (`rarchive`) se hizo mirando el código de UnRAR, con licencia propia; falta decidir si se usa.
+- Copiar y mover con el motor en Rust.
 - Abrir un ZIP que llega desde otra app («Abrir con» Filem): habría que copiarlo antes a la caché.
 - Marca «instalada» en los APK: sin `QUERY_ALL_PACKAGES` Android no deja ver qué apps hay; no se pedirá ese permiso.
 - Papelera en cada volumen (SD/USB), con la tarjeta SD.

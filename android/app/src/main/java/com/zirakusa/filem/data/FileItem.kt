@@ -21,12 +21,17 @@ enum class Category(val key: String, val extensions: Set<String>, val folders: L
     DOCUMENTS("documents", setOf("pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "odt", "ods", "odp", "txt",
         "md", "csv", "rtf", "epub", "json", "xml", "html", "htm", "log", "kt", "py", "js", "ts")),
     APPS("apps", setOf("apk", "apks", "xapk", "aab")),
-    ZIPS("zips", setOf("zip", "rar", "7z", "tar", "gz", "tgz", "bz2", "xz"));
+    ZIPS("zips", setOf("zip", "rar", "7z", "tar", "gz", "tgz", "bz2", "xz", "zst", "tbz", "tbz2", "txz", "tzst"));
 
     /** A folder category («Descargas», «Recibido»), not an extension one. */
     val isPlace: Boolean get() = folders.isNotEmpty()
 
-    companion object { fun from(key: String?) = entries.firstOrNull { it.key == key } }
+    companion object {
+        /** Of an extension in two categories («ts»), the first one's. Here and not in [FileRules]: this class needs that one to start, never the other way. */
+        private val BY_EXTENSION = entries.flatMap { c -> c.extensions.map { it to c } }.reversed().toMap()
+        fun byExtension(ext: String): Category? = BY_EXTENSION[ext]
+        fun from(key: String?) = entries.firstOrNull { it.key == key }
+    }
 }
 
 /** «Ordenar por», as in the phone's Files: name, date, size or type, either way. */

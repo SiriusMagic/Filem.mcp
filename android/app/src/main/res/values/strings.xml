@@ -167,10 +167,10 @@
     <string name="view_contents">Ver contenido</string>
     <string name="extract">Extraer</string>
     <string name="extracted_to">Extraído en «%1$s»</string>
-    <string name="archive_empty">Este ZIP está vacío</string>
+    <string name="archive_empty">Este archivo está vacío</string>
     <string name="archive_empty_text">No tiene archivos ni carpetas dentro.</string>
-    <string name="archive_failed">No se pudo abrir este ZIP</string>
-    <string name="archive_failed_text">Puede estar dañado, cifrado con contraseña o no ser un ZIP.</string>
+    <string name="archive_failed">No se pudo abrir este archivo</string>
+    <string name="archive_failed_text">Puede estar dañado, protegido con contraseña o no ser lo que dice su nombre.</string>
     <plurals name="archive_unsafe"><item quantity="one">%1$d entrada no se extraerá: su ruta sale de la carpeta.</item><item quantity="many">%1$d entradas no se extraerán: sus rutas salen de la carpeta.</item><item quantity="other">%1$d entradas no se extraerán: sus rutas salen de la carpeta.</item></plurals>
     <string name="job_working">Trabajando…</string>
     <string name="job_progress">%1$d de %2$d · %3$s</string>
@@ -195,7 +195,7 @@
     <plurals name="ask_copy_title"><item quantity="one">Arka quiere copiar %1$d elemento</item><item quantity="many">Arka quiere copiar %1$d elementos</item><item quantity="other">Arka quiere copiar %1$d elementos</item></plurals>
     <plurals name="ask_compress_title"><item quantity="one">Arka quiere comprimir %1$d elemento</item><item quantity="many">Arka quiere comprimir %1$d elementos</item><item quantity="other">Arka quiere comprimir %1$d elementos</item></plurals>
     <string name="ask_rename_title">Arka quiere cambiar un nombre</string>
-    <string name="ask_extract_title">Arka quiere extraer un ZIP</string>
+    <string name="ask_extract_title">Arka quiere extraer un archivo comprimido</string>
     <string name="ask_restore_title">Arka quiere restaurar algo de la Papelera</string>
     <string name="ask_hint">Toca para verlo entero en Filem. No pasa nada si no lo confirmas allí.</string>
     <plurals name="ask_total"><item quantity="one">%1$d archivo en total · %2$s</item><item quantity="many">%1$d archivos en total · %2$s</item><item quantity="other">%1$d archivos en total · %2$s</item></plurals>

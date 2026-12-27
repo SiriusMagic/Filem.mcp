@@ -1,7 +1,7 @@
 package com.zirakusa.filem.data
 
 /**
- * Pure rules for ZIP files, no Android: which entry names are safe to write (no zip-slip), how each part is cleaned,
+ * Pure rules for ZIP files and the other archives, no Android: which entry names are safe to write (no zip-slip), how each part is cleaned,
  * the limits against ZIP bombs and the names Filem proposes. Unit tested.
  */
 object ZipRules {
@@ -16,6 +16,8 @@ object ZipRules {
     /** «Comprimir»: a low level (3 of 9), quick on a phone, as the reference does. */
     const val LEVEL = 3
     private val BAD = Regex("[:*?\"<>|;\\t]")
+    /** What «Extraer» and «Ver contenido» open; the longest first. «.gz» and the like alone hold one file. */
+    private val OPENS = listOf(".tar.gz", ".tar.bz2", ".tar.xz", ".tar.zst", ".tbz2", ".tzst", ".tgz", ".tbz", ".txz", ".tar", ".zip", ".7z", ".gz", ".bz2", ".xz", ".zst")
 
     /**
      * The relative path an entry may be written to, cleaned ("a//b/./c" → "a/b/c", bad characters → "_"), or null when
@@ -32,10 +34,6 @@ object ZipRules {
         return clean.joinToString("/")
     }
 
-    /** True when an entry that is [compressed] bytes in the archive has grown past what an honest file would. */
-    fun tooInflated(written: Long, compressed: Long): Boolean =
-        written > RATIO_FREE && (compressed <= 0 || written / maxOf(compressed, 1) > MAX_RATIO)
-
     /** «Comprimir»: the one item's name ("Fotos" → "Fotos.zip", "a.pdf" → "a.zip"), or [many] for several. */
     fun proposedName(names: List<String>, many: String = "Archivos"): String {
         val single = names.singleOrNull() ?: return "$many.zip"
@@ -43,8 +41,12 @@ object ZipRules {
         return "$base.zip"
     }
 
-    /** «Extraer»: the folder named after the archive ("viaje.zip" → "viaje"). */
-    fun folderFor(archive: String): String = archive.substringBeforeLast('.').ifEmpty { archive }.ifEmpty { "zip" }
+    /** «Extraer»: the folder named after the archive ("viaje.zip" → "viaje", "viaje.tar.gz" → "viaje"). */
+    fun folderFor(archive: String): String =
+        archive.dropLast(OPENS.firstOrNull { archive.endsWith(it, ignoreCase = true) }?.length ?: 0).ifEmpty { archive }.ifEmpty { "zip" }
+
+    /** Whether Filem can look inside and extract it (without a password). Not RAR. */
+    fun opens(name: String) = OPENS.any { name.endsWith(it, ignoreCase = true) }
 
     /** One row of «Ver contenido»: a folder or a file at the level being looked at. */
     data class Node(val name: String, val path: String, val isDir: Boolean, val size: Long)

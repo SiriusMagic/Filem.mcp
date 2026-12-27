@@ -197,7 +197,7 @@ open class MainActivity : ComponentActivity(), Actions {
     override fun open(item: FileItem) {
         pickType?.let { wanted -> deliver(item, wanted); return }
         if (item.extension == "apk") { install(item); return }
-        if (ZipRules.isZip(item.name)) { state.go(Screen.Archive(item.path)); return } // «Ver contenido», «Extraer»
+        if (ZipRules.opens(item.name)) { state.go(Screen.Archive(item.path)); return } // «Ver contenido», «Extraer»
         val type = mime(item.name)
         val apps = runCatching { openers(view(item, type), type) }.getOrDefault(emptyList())
         if (apps.isEmpty()) chooser(item, type) else opening = Triple(item, type, apps)

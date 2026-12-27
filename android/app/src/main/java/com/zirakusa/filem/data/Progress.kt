@@ -11,6 +11,12 @@ class Progress {
     @Volatile var totalItems = 0
     @Volatile var cancelled = false
 
+    /** The engine ([Motor]) tells how it goes, about 16 times a second; false: stop. Called by its name from Rust. */
+    @JvmName("avance") internal fun avance(bytes: Long, totalBytes: Long, items: Long, totalItems: Long): Boolean {
+        this.bytes = bytes; this.totalBytes = totalBytes; this.items = items.toInt(); this.totalItems = totalItems.toInt()
+        return !cancelled
+    }
+
     fun check() { if (cancelled) throw FileFailure("CANCELLED", "Cancelled.") }
 
     /** 0–1, or null while the total is not known. */

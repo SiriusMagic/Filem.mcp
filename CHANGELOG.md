@@ -1,3 +1,26 @@
+# Filem 1.1.0: motor en Rust, y también 7z y TAR
+
+> **No probado en un teléfono real.** Los tiempos de abajo son de un ordenador, con archivos inventados; un teléfono irá más lento.
+
+**Más rápido y con menos memoria**
+- Listar, buscar, sumar por categoría, encontrar repetidos, comprimir y extraer los hace un motor nuevo en Rust, con todos los
+  núcleos. Las ideas y la compresión por bloques vienen de rustyfiles (MIT). Kotlin sigue con las pantallas y los permisos.
+- Con 35 000 archivos en el ordenador, antes y ahora: buscar 134 → 7 ms; carpeta de 5000 fotos 50 → 6 ms; categorías 109 → 12 ms;
+  repetidos 1542 → 95 ms; comprimir un texto de 40 MB 282 → 46 ms; extraerlo 68 → 50 ms.
+- La memoria que Kotlin pedía y tiraba en cada búsqueda baja de 91 MB a menos de 0,1 MB.
+- Los resultados son los mismos: se compararon uno a uno con los de la versión anterior.
+- Las fotos, los vídeos, la música y lo que ya viene comprimido entran en el ZIP tal cual: es más rápido y casi no cambia el tamaño.
+
+**Nuevo**
+- «Ver contenido» y «Extraer» abren también **7z, TAR, `.tar.gz`, `.tar.bz2`, `.tar.xz`, `.tar.zst`** y un archivo suelto en `.gz`,
+  `.bz2`, `.xz` o `.zst`. Arka también, con `files_archive_list` y `files_extract` (que sigue pidiendo tu permiso).
+- Un archivo dentro de un ZIP que llega dañado se detecta por su suma de control, y no queda nada a medias.
+
+**Seguridad:** los mismos topes de antes para todos los formatos (10 000 entradas, 4 GB, crecer 200 veces), más uno de memoria. No se
+crean los enlaces que traiga un TAR. Se probó con miles de archivos dañados al azar: ninguno cerró la app ni salió de su carpeta.
+
+**Lo que no hace:** RAR, ni archivos con contraseña. Copiar y mover siguen como estaban. La app ocupa más, por el motor.
+
 # Filem 1.0.1: Arka propone, tú confirmas dentro de Filem
 
 > **No probado en un teléfono real.** Pasa las pruebas en el ordenador, con archivos inventados y ataques simulados.

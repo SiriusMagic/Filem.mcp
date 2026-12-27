@@ -24,7 +24,7 @@ data class TrashEntry(val id: String, val name: String, val original: String, va
  * the folders of other apps ([FileRules.isPrivate]).
  */
 class FileStore(val root: File, private val guarded: Boolean = false, private val now: () -> Long = System::currentTimeMillis) {
-    companion object { const val TRASH_DAYS = 30; private val ID = Regex("""\d+-\d{4}""") }
+    companion object { const val TRASH_DAYS = 30; const val MAX_VISITED = 200_000; private val ID = Regex("""\d+-\d{4}""") }
     private val trashDir get() = File(root, "${FileRules.APP_DIR}/trash")
     private val trashIndex get() = File(root, "${FileRules.APP_DIR}/trash.json")
     var showHidden = false
@@ -56,6 +56,8 @@ class FileStore(val root: File, private val guarded: Boolean = false, private va
     /** Everything under [f] but links, folders before what they hold. */
     internal fun tree(f: File): Sequence<File> = f.walkTopDown().onEnter { it == f || !isLink(it) }.filter { it == f || !isLink(it) }
 
+    private fun place() = Motor.Place(root, showHidden, guarded)
+
     fun info(path: String): FileItem = file(path).let { if (it.exists()) item(it) else throw notFound(path) }
 
     fun exists(path: String) = file(path).exists()
@@ -74,7 +76,7 @@ class FileStore(val root: File, private val guarded: Boolean = false, private va
     fun list(path: String, sort: Sort = Sort()): List<FileItem> {
         val dir = file(path)
         if (!dir.isDirectory) throw if (dir.exists()) FileFailure("NOT_A_FOLDER", "«$path» is a file.") else notFound(path)
-        return FileRules.sorted(visibleChildren(dir).map(::item), sort)
+        return FileRules.sorted(Motor.list(place(), relative(dir)), sort)
     }
 
     /**
@@ -83,24 +85,15 @@ class FileStore(val root: File, private val guarded: Boolean = false, private va
      * modified at [sinceMs] or later.
      */
     fun search(query: String, category: Category? = null, under: String = "", limit: Int = 200, sinceMs: Long = 0,
-        maxVisited: Int = 200_000): List<FileItem> {
+        maxVisited: Int = MAX_VISITED): List<FileItem> {
         val base = file(under)
         if (!base.isDirectory) throw if (base.exists()) FileFailure("NOT_A_FOLDER", "«$under» is a file.") else notFound(under)
-        val starts = if (category?.isPlace != true) listOf(base) else {
-            val at = relative(base)
-            placeFolders(category).mapNotNull { p ->
-                when { at.isEmpty() || FileRules.isInside(p, at) -> file(p); FileRules.isInside(at, p) -> base; else -> null }
-            }.distinct()
-        }
-        val found = LinkedHashMap<String, FileItem>(); var visited = 0
-        for (start in starts) walk(start) { f ->
-            visited++
-            if (!f.isDirectory && (query.isBlank() || FileRules.matches(f.name, query)) &&
-                (category == null || category.isPlace || FileRules.category(f.name) == category) &&
-                (sinceMs == 0L || f.lastModified() >= sinceMs)) item(f).let { found[it.path] = it }
-            visited < maxVisited
-        }
-        return found.values.sortedByDescending { it.modified }.take(limit)
+        val at = relative(base)
+        val starts = if (category?.isPlace != true) listOf(at) else placeFolders(category).mapNotNull { p ->
+            when { at.isEmpty() || FileRules.isInside(p, at) -> relative(file(p)); FileRules.isInside(at, p) -> at; else -> null }
+        }.let(FileRules::outermost)
+        return Motor.search(place(), starts, query, category?.takeIf { !it.isPlace }?.let(FileRules::extensions), since = sinceMs.takeIf { it > 0 } ?: Long.MIN_VALUE,
+            limit = limit, maxVisited = maxVisited)
     }
 
     /** Newest files anywhere (for «Reciente»), optionally only since [sinceMs]. */
@@ -112,24 +105,10 @@ class FileStore(val root: File, private val guarded: Boolean = false, private va
 
     /** Size and count of each category: extensions over the whole storage, places over their folders. */
     fun categories(): Map<Category, Pair<Long, Int>> {
-        val totals = Category.entries.associateWith { longArrayOf(0, 0) }
-        fun add(c: Category, f: File) { totals.getValue(c)[0] += f.length(); totals.getValue(c)[1]++ }
-        walk(root) { f -> if (!f.isDirectory) FileRules.category(f.name)?.let { add(it, f) }; true }
-        Category.entries.filter { it.isPlace }.forEach { c ->
-            placeFolders(c).forEach { p -> walk(file(p)) { f -> if (!f.isDirectory) add(c, f); true } }
-        }
-        return totals.mapValues { it.value[0] to it.value[1].toInt() }
-    }
-
-    /** Depth first, skipping Filem's folder, hidden entries (unless shown) and Android/data-like protected folders. */
-    private fun walk(start: File, visit: (File) -> Boolean) {
-        val stack = ArrayDeque(listOf(start))
-        while (stack.isNotEmpty()) {
-            val dir = stack.removeLast()
-            for (child in visibleChildren(dir)) {
-                if (!visit(child)) return
-                if (child.isDirectory && !(dir == root && child.name == "Android")) stack.addLast(child)
-            }
+        val kinds = Category.entries.filterNot { it.isPlace }
+        val totals = Motor.totals(place(), listOf(""), kinds.map(FileRules::extensions))
+        return Category.entries.associateWith { c ->
+            if (c.isPlace) Motor.totals(place(), FileRules.outermost(placeFolders(c).map { relative(file(it)) }), emptyList()).last() else totals[kinds.indexOf(c)]
         }
     }
 
@@ -210,12 +189,11 @@ class FileStore(val root: File, private val guarded: Boolean = false, private va
         if (removeAfter && target.length() == source.length()) source.delete()
     }
 
-    /** Every file (not folder) under [under], as [walk] sees it; at most [maxVisited] entries are looked at. */
-    fun allFiles(under: String = "", maxVisited: Int = 200_000): List<FileItem> {
-        val out = ArrayList<FileItem>(); var visited = 0
-        walk(file(under)) { f -> visited++; if (f.isFile) out += item(f); visited < maxVisited }
-        return out
-    }
+    /** Files of [minBytes] or more, with one of [extensions] and not changed after [until], in [order]. */
+    internal fun files(minBytes: Long = 0, extensions: Set<String>? = null, until: Long = Long.MAX_VALUE, order: Motor.Order, limit: Int) =
+        Motor.search(place(), listOf(""), extensions = extensions, minBytes = minBytes, since = Long.MIN_VALUE, until = until, order = order, limit = limit, maxVisited = MAX_VISITED)
+
+    internal fun duplicates(limit: Int, progress: Progress) = Motor.duplicates(place(), limit, MAX_VISITED, progress)
 
     // ---- Trash ----
 

@@ -167,10 +167,10 @@
     <string name="view_contents">View contents</string>
     <string name="extract">Extract</string>
     <string name="extracted_to">Extracted to “%1$s”</string>
-    <string name="archive_empty">This ZIP is empty</string>
+    <string name="archive_empty">This archive is empty</string>
     <string name="archive_empty_text">It has no files or folders inside.</string>
-    <string name="archive_failed">This ZIP could not be opened</string>
-    <string name="archive_failed_text">It may be damaged, protected with a password or not a ZIP.</string>
+    <string name="archive_failed">This archive could not be opened</string>
+    <string name="archive_failed_text">It may be damaged, protected with a password or not what its name says.</string>
     <plurals name="archive_unsafe"><item quantity="one">%1$d entry won\'t be extracted: its path leaves the folder.</item><item quantity="other">%1$d entries won\'t be extracted: their paths leave the folder.</item></plurals>
     <string name="job_working">Working…</string>
     <string name="job_progress">%1$d of %2$d · %3$s</string>
@@ -195,7 +195,7 @@
     <plurals name="ask_copy_title"><item quantity="one">Arka wants to copy %1$d item</item><item quantity="other">Arka wants to copy %1$d items</item></plurals>
     <plurals name="ask_compress_title"><item quantity="one">Arka wants to compress %1$d item</item><item quantity="other">Arka wants to compress %1$d items</item></plurals>
     <string name="ask_rename_title">Arka wants to change a name</string>
-    <string name="ask_extract_title">Arka wants to extract a ZIP</string>
+    <string name="ask_extract_title">Arka wants to extract an archive</string>
     <string name="ask_restore_title">Arka wants to restore something from the trash</string>
     <string name="ask_hint">Tap to see it whole in Filem. Nothing happens unless you confirm it there.</string>
     <plurals name="ask_total"><item quantity="one">%1$d file in all · %2$s</item><item quantity="other">%1$d files in all · %2$s</item></plurals>

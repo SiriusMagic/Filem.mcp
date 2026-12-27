@@ -48,7 +48,7 @@ class McpHandler(private val tokens: () -> List<Token>, private val store: () ->
                 .put("instructions", "The files of the user's phone (internal storage). Paths are relative to the storage " +
                     "root, like 'Download/report.pdf'; '' is the root. files_list opens a folder, files_search finds by name and " +
                     "category, files_info describes one item, files_storage shows free space and categories, files_recent the " +
-                    "newest files, files_read_text reads a small text file (codes and accounts hidden), files_archive_list looks inside a .zip, files_large, " +
+                    "newest files, files_read_text reads a small text file (codes and accounts hidden), files_archive_list looks inside a .zip, .7z or .tar, files_large, " +
                     "files_old and files_duplicates find what takes space, files_trash_list shows the trash and files_favorites the " +
                     "starred items. Errors carry a code (structuredContent.error.code). " +
                     if (token.access == Access.READ) "This token is read-only." else "files_create_folder and files_favorite_set act at once. " +
