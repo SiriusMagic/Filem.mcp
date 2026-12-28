@@ -1,3 +1,16 @@
+# Filem 1.2.0: enviar a otro teléfono
+
+> **No probado en un teléfono real.**
+
+- **«Enviar a otro teléfono»:** marca archivos o carpetas enteras, toca Compartir y elígela (también está en ⋮). Se abre Stone Drop con
+  todo elegido y los pasa por Wi‑Fi al teléfono de al lado, sin internet.
+- **Filem sigue sin permiso de internet.** Quien envía es Stone Drop. Filem comprueba que lleve nuestra firma, y solo le deja leer lo que
+  elegiste; con otra firma no le entrega nada. Si falta, lo explica y abre la Tienda.
+- Lo oculto que haya dentro de una carpeta también va; la Papelera y los enlaces, no. Dos archivos que se llaman igual llegan como «foto.jpg» y «foto (1).jpg».
+- Si Android no deja leer una carpeta, no se envía nada y se avisa, en vez de mandarla a medias.
+- Tope: 500 cosas elegidas una por una, o 100 000 contando lo que hay dentro de las carpetas.
+- **Arka no puede enviar archivos a otro teléfono:** no hay herramienta para eso, a propósito. Solo lo haces tú.
+
 # Filem 1.1.1: buscar aunque te equivoques en una letra
 
 > **No probado en un teléfono real.**

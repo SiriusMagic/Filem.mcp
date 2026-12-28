@@ -113,6 +113,7 @@ import com.zirakusa.familia.ui.FamiliaSkeletonList
             entry(R.string.move_to) { state.copy(listOf(item.path), move = true) }
             entry(if (item.path in state.starred) R.string.unstar else R.string.star) { state.star(item) }
             if (!item.isDir) entry(R.string.share) { actions.share(listOf(item.path)) }
+            if (actions.canSend) entry(R.string.nearby_send) { actions.send(listOf(item.path)) }
             entry(R.string.compress, onCompress)
             if (ZipRules.opens(item.name)) {
                 entry(R.string.view_contents) { state.go(Screen.Archive(item.path)) }

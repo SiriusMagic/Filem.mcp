@@ -1,5 +1,6 @@
 # Pendiente
 
+- Probar «Enviar a otro teléfono» (1.2.0) con dos teléfonos: una carpeta con miles de fotos, y que Stone Drop siga leyendo con Filem cerrado.
 - Probar en un teléfono real el motor en Rust de la 1.1.0 (velocidad y archivos grandes) y lo de 1.0.1: las notificaciones de lo que pide Arka, su confirmación con carpetas grandes y la conexión que caduca.
 - Carpeta segura (como la Bóveda de Luma, con el bloqueo del teléfono).
 - Miniaturas de video y PDF; tema claro.

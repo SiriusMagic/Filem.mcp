@@ -109,7 +109,7 @@ private val groupNames = mapOf(RecentGroup.TODAY to R.string.today, RecentGroup.
     }
 }
 
-/** ⋮ of a recent file: open, see it in its folder, share. */
+/** ⋮ of a recent file: open, see it in its folder, share, send to another phone. */
 @Composable private fun RecentMenu(item: FileItem, state: FilesState, actions: Actions) {
     var open by remember { mutableStateOf(false) }
     Box {
@@ -118,6 +118,7 @@ private val groupNames = mapOf(RecentGroup.TODAY to R.string.today, RecentGroup.
             DropdownMenuItem({ Text(stringResource(R.string.open)) }, { open = false; actions.open(item) })
             DropdownMenuItem({ Text(stringResource(R.string.show_in_folder)) }, { open = false; state.go(Screen.Browse(FileRules.parent(item.path))) })
             DropdownMenuItem({ Text(stringResource(R.string.share)) }, { open = false; actions.share(listOf(item.path)) })
+            if (actions.canSend) DropdownMenuItem({ Text(stringResource(R.string.nearby_send)) }, { open = false; actions.send(listOf(item.path)) })
         }
     }
 }

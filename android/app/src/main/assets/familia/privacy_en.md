@@ -5,6 +5,7 @@
 
 ## Your files
 - {app} asks for "All files access" so it can show, copy, move, compress and extract the files of your internal storage. Files never leave the phone unless you share them with another app.
+- "Send to another phone" is done by Stone Drop, another app of ours that does have the network permission. {app} checks its signature and lets it read only what you chose, while it is open. Nothing leaves until you choose the other phone there.
 - The trash is a hidden folder (.filem) of your internal storage. What you send there can be restored for 30 days; after that, or when you empty the trash, it is deleted for good. Restoring never replaces a file: if the name is taken, it comes back as "name (1)".
 - "Free up space" only reads: it lists large, old and duplicate files (it compares each file's content, on the phone). What you mark goes to the trash, never deleted directly.
 - Compressing and extracting ZIP files happens on the phone. Extracting always makes a new folder and never overwrites anything.

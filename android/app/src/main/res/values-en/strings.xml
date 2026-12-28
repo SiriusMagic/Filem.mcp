@@ -84,7 +84,7 @@
     <string name="show_hidden">Show hidden files</string>
     <string name="show_hidden_hint">The ones that start with a dot.</string>
     <string name="no_app">No app can open this file.</string>
-    <string name="share_folders">Folders cannot be shared; pick files.</string>
+    <string name="share_folders">Folders can\'t go to another app; use “Send to another phone”.</string>
     <string name="permission_title">Allow access to your files</string>
     <string name="permission_text">Filem is a file manager: it needs “All files access” to show and organise your folders. Nothing leaves the phone.</string>
     <string name="permission_button">Allow access</string>
@@ -211,4 +211,15 @@
     <string name="ask_gone">That request is gone, or its files changed. Ask for it again if you need it.</string>
     <string name="ask_changed">The files changed since you saw them: nothing was done.</string>
     <string name="ask_done">Done</string>
+    <string name="share_app">Share with another app</string>
+    <string name="nearby_send">Send to another phone</string>
+    <string name="nearby_missing_title">Stone Drop is missing</string>
+    <string name="nearby_missing_text">Filem has no internet permission, and Android asks for it even to pass files over Wi‑Fi to the phone next to you. So Stone Drop, another app of ours, sends them.\n\nInstall it from the Tienda on both phones and try again.</string>
+    <string name="nearby_foreign_title">That Stone Drop is not ours</string>
+    <string name="nearby_foreign_text">The one installed has another signature, so Filem does not hand it your files.\n\nUninstall it and install the one in the Tienda.</string>
+    <string name="nearby_store">Open the Tienda</string>
+    <string name="nearby_no_store">The Tienda is not installed on this phone.</string>
+    <string name="nearby_too_many">That is too much for one go. Pick a whole folder, or fewer things.</string>
+    <string name="nearby_no_access">Android does not allow reading one of those folders, so nothing was sent.</string>
+    <string name="nearby_failed">It could not be prepared. Refresh the list and try again.</string>
 </resources>

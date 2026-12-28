@@ -26,6 +26,7 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import com.zirakusa.filem.data.Opener
 import com.zirakusa.filem.data.Openers
+import com.zirakusa.filem.ui.screens.DropNeeded
 import com.zirakusa.filem.ui.screens.OpenWithDialog
 import com.zirakusa.filem.data.FileItem
 import com.zirakusa.filem.data.FileStore
@@ -62,9 +63,12 @@ class ScreenshotsTest {
     @get:Rule val compose = createComposeRule()
     @get:Rule val tmp = TemporaryFolder()
     private val opened = mutableListOf<String>()
+    private val shared = mutableListOf<String>()
+    private val sent = mutableListOf<String>()
     private val actions = object : Actions {
         override fun open(item: FileItem) { opened += item.path }
-        override fun share(paths: List<String>) {}
+        override fun share(paths: List<String>) { shared += paths }
+        override fun send(paths: List<String>) { sent += paths }
         override fun openArka() {}
     }
 
@@ -121,6 +125,34 @@ class ScreenshotsTest {
         compose.onNodeWithText("build.txt").performTouchInput { longClick() }
         compose.onNodeWithText("1 seleccionado").assertExists()
         compose.onRoot().captureRoboImage("build/screenshots/filem-selection-list.png")
+    }
+
+    /** A folder can't go to another app, but it goes whole to another phone: from ⋮ and from the selection. */
+    @Test fun sendToAnotherPhone() {
+        val state = state(); state.go(Screen.Browse(""))
+        compose.setContent { FilemTheme { FilemApp(state, actions) {} } }
+        compose.onNodeWithText("DCIM").performTouchInput { longClick() }
+        compose.onNodeWithContentDescription("Compartir").performClick()
+        compose.onNodeWithText("Enviar a otro teléfono").assertExists()
+        captureScreenRoboImage("build/screenshots/filem-share-menu.png")
+        compose.onNodeWithText("Compartir con otra app").performClick()
+        assertEquals(listOf("DCIM"), shared); assertEquals(emptyList<String>(), sent)
+        compose.onNodeWithContentDescription("Compartir").performClick()
+        compose.onNodeWithText("Enviar a otro teléfono").performClick()
+        assertEquals(listOf("DCIM"), sent)
+        state.selection = emptySet()
+        compose.onAllNodesWithContentDescription("Más opciones")[1].performClick()
+        compose.onNodeWithText("Compartir").assertDoesNotExist()
+        compose.onNodeWithText("Enviar a otro teléfono").performClick()
+        assertEquals(2, sent.size)
+    }
+
+    @Test fun stoneDropMissing() {
+        var store = 0
+        compose.setContent { FilemTheme { DropNeeded(false, { store++ }) {} } }
+        captureScreenRoboImage("build/screenshots/filem-drop-missing.png")
+        compose.onNodeWithText("Abrir la Tienda").performClick()
+        assertEquals(1, store)
     }
 
     @Test fun categoriesOpenTheirLists() {

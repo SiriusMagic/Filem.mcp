@@ -131,7 +131,7 @@ import com.zirakusa.familia.ui.FamiliaEmptyState
         IconButton({ state.selection = emptySet() }) { Icon(Icons.Outlined.Close, stringResource(R.string.cancel), tint = FilemColors.Text) }
         Text(pluralStringResource(R.plurals.selected, state.selection.size, state.selection.size), Modifier.weight(1f),
             fontSize = 18.sp, color = FilemColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        IconButton({ actions.share(state.selection.toList()) }) { Icon(Icons.Outlined.Share, stringResource(R.string.share), tint = FilemColors.Text) }
+        ShareButton(actions) { state.selection.toList() }
         IconButton({ state.copy(move = false) }) { Icon(Icons.Outlined.ContentCopy, stringResource(R.string.copy_to), tint = FilemColors.Text) }
         IconButton({ state.copy(move = true) }) { Icon(Icons.Outlined.DriveFileMove, stringResource(R.string.move_to), tint = FilemColors.Text) }
         IconButton(onCompress) { Icon(Icons.Outlined.FolderZip, stringResource(R.string.compress), tint = FilemColors.Text) }

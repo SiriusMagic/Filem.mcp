@@ -53,8 +53,9 @@ class FileStore(val root: File, private val guarded: Boolean = false, private va
         }
     }
     private fun isLink(f: File) = Files.isSymbolicLink(f.toPath())
-    /** Everything under [f] but links, folders before what they hold. */
-    internal fun tree(f: File): Sequence<File> = f.walkTopDown().onEnter { it == f || !isLink(it) }.filter { it == f || !isLink(it) }
+    /** Everything under [f] but links, folders before what they hold. [onClosed]: a folder that can't be read. */
+    internal fun tree(f: File, onClosed: (File) -> Unit = {}): Sequence<File> =
+        f.walkTopDown().onEnter { it == f || !isLink(it) }.onFail { dir, _ -> onClosed(dir) }.filter { it == f || !isLink(it) }
 
     private fun place() = Motor.Place(root, showHidden, guarded)
 

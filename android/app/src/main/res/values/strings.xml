@@ -84,7 +84,7 @@
     <string name="show_hidden">Mostrar archivos ocultos</string>
     <string name="show_hidden_hint">Los que empiezan por un punto.</string>
     <string name="no_app">Ninguna app puede abrir este archivo.</string>
-    <string name="share_folders">Las carpetas no se pueden compartir; elige archivos.</string>
+    <string name="share_folders">Las carpetas no se comparten con otra app; usa «Enviar a otro teléfono».</string>
     <string name="permission_title">Permite el acceso a tus archivos</string>
     <string name="permission_text">Filem es un administrador de archivos: necesita «Acceso a todos los archivos» para ver y ordenar tus carpetas. Nada sale del teléfono.</string>
     <string name="permission_button">Dar acceso</string>
@@ -211,4 +211,15 @@
     <string name="ask_gone">Esa petición ya no está, o sus archivos cambiaron. Pídela de nuevo si la necesitas.</string>
     <string name="ask_changed">Los archivos cambiaron desde que los viste: no se hizo nada.</string>
     <string name="ask_done">Hecho</string>
+    <string name="share_app">Compartir con otra app</string>
+    <string name="nearby_send">Enviar a otro teléfono</string>
+    <string name="nearby_missing_title">Falta Stone Drop</string>
+    <string name="nearby_missing_text">Filem no tiene permiso de internet, y Android lo exige hasta para pasar archivos por Wi‑Fi al teléfono de al lado. Por eso los envía Stone Drop, otra app nuestra.\n\nInstálala desde la Tienda en los dos teléfonos y vuelve a intentarlo.</string>
+    <string name="nearby_foreign_title">Esa Stone Drop no es la nuestra</string>
+    <string name="nearby_foreign_text">La que está instalada tiene otra firma, así que Filem no le entrega tus archivos.\n\nDesinstálala e instala la de la Tienda.</string>
+    <string name="nearby_store">Abrir la Tienda</string>
+    <string name="nearby_no_store">La Tienda no está instalada en este teléfono.</string>
+    <string name="nearby_too_many">Es demasiado para un solo envío. Elige una carpeta entera, o menos cosas.</string>
+    <string name="nearby_no_access">Android no deja leer una de esas carpetas, así que no se envió nada.</string>
+    <string name="nearby_failed">No se pudo preparar el envío. Actualiza la lista y vuelve a intentarlo.</string>
 </resources>

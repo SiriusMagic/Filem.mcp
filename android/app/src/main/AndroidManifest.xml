@@ -26,6 +26,9 @@
         <package android:name="com.zirakusa.stone.kotlin.preview" />
         <package android:name="app.luma.gallery" />
         <package android:name="com.zirakusa.notas" />
+        <!-- «Enviar a otro teléfono»: Stone Drop sends (it has the network permission, Filem does not); the Tienda installs it. -->
+        <package android:name="com.zirakusa.stone.drop" />
+        <package android:name="com.zirakusa.tienda" />
         <intent><action android:name="android.intent.action.VIEW" /><data android:mimeType="video/*" /></intent>
         <intent><action android:name="android.intent.action.VIEW" /><data android:mimeType="audio/*" /></intent>
         <intent><action android:name="android.intent.action.VIEW" /><data android:mimeType="image/*" /></intent>

@@ -21,6 +21,8 @@ Administrador de archivos para Android con servidor MCP, de la familia de Stone,
   «Buscar archivos» en el icono. «Recibido» se filtra por WhatsApp, Telegram, Bluetooth o Descargas.
 - **Abrir:** «Abrir con…» ofrece primero nuestras apps según el tipo (Stone Video, Stone, Luma, Notas); los APK muestran
   su icono y se instalan al tocarlos.
+- **Enviar a otro teléfono:** archivos y carpetas enteras, por Wi‑Fi y sin internet, con Stone Drop (hace falta en los dos teléfonos).
+  Filem no gana permiso de red: comprueba la firma de Stone Drop y le deja leer solo lo que elegiste.
 - **Resumen para Inicio:** tus documentos recientes en la tarjeta «Documentos» de «Hoy».
 - **Elegir archivo:** otras apps (Reloj › Añadir nuevo) abren Filem para escoger un archivo, que se les entrega al tocarlo
   (o varios, si la app los pide).
@@ -29,7 +31,7 @@ Administrador de archivos para Android con servidor MCP, de la familia de Stone,
   carpetas y marcar favoritos. **Renombrar, copiar, mover, comprimir, extraer y todo lo de la papelera solo lo proponen:** lo
   lees completo y lo confirmas dentro de Filem; sin notificaciones, no pasa nada. Los códigos y claves de los textos salen
   tapados. Solo tú enciendes la conexión, por 1, 7 o 30 días. Herramientas `files_*`.
-- **La 1.1.0 aún no se ha probado en un teléfono real**, solo con pruebas unitarias y de pantalla.
+- **La 1.1.0 y la 1.2.0 aún no se han probado en un teléfono real**, solo con pruebas unitarias y de pantalla.
 - Sin permiso de internet, sin anuncios, sin cuentas ni nube. Licencia Apache 2.0 (`LICENSE`).
 - APK: `android/Filem-<versión>.apk` (en Git LFS).
 

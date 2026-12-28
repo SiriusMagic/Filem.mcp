@@ -22,8 +22,8 @@ android {
         applicationId = "com.zirakusa.filem"
         minSdk = 26
         targetSdk = 36
-        versionCode = 19
-        versionName = "1.1.1"
+        versionCode = 20
+        versionName = "1.2.0"
         // Las que lleva el motor; sin esto, en un x86 de 32 bits se instalaría y no podría abrir.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
     }
@@ -49,6 +49,7 @@ android {
             it.systemProperty("roborazzi.test.record", "true")
             it.systemProperty("java.library.path", motorPc.get().asFile.parent) // el motor, para este ordenador
             // Java solo deja cargar una biblioteca nativa una vez por proceso, y Robolectric hace un cargador por clase de prueba.
+            it.environment("LC_ALL", "C.UTF-8") // nombres con «ñ» y emoji, como en el teléfono
             it.setForkEvery(1); it.maxParallelForks = 2
         }
     }

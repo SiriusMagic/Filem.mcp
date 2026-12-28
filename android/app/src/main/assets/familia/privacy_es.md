@@ -5,6 +5,7 @@
 
 ## Tus archivos
 - {app} pide «Acceso a todos los archivos» para poder mostrar, copiar, mover, comprimir y extraer los archivos de tu almacenamiento interno. Los archivos no salen del teléfono salvo que tú los compartas con otra app.
+- «Enviar a otro teléfono» lo hace Stone Drop, otra app nuestra que sí tiene permiso de red. {app} comprueba su firma y le deja leer solo lo que elegiste, mientras está abierta. No sale nada hasta que tú eliges allí el otro teléfono.
 - La Papelera es una carpeta oculta (.filem) de tu almacenamiento interno. Lo que mandas ahí se puede restaurar durante 30 días; después, o si vacías la Papelera, se borra para siempre. Restaurar nunca reemplaza un archivo: si el nombre ya está ocupado, vuelve como «nombre (1)».
 - «Liberar espacio» solo lee: lista los archivos grandes, antiguos y duplicados (compara el contenido de cada archivo, en el teléfono). Lo que tú marques va a la Papelera, nunca se borra directamente.
 - Comprimir y extraer ZIP se hace en el teléfono. Extraer siempre crea una carpeta nueva y nunca sobrescribe nada.

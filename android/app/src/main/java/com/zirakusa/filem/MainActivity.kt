@@ -30,6 +30,7 @@ import androidx.lifecycle.lifecycleScope
 import com.zirakusa.filem.data.FileItem
 import com.zirakusa.filem.data.FileStore
 import com.zirakusa.filem.data.Freshness
+import com.zirakusa.filem.data.NearbyList
 import com.zirakusa.filem.data.Opener
 import com.zirakusa.filem.data.Openers
 import com.zirakusa.filem.data.Prefs
@@ -42,6 +43,7 @@ import com.zirakusa.filem.ui.Actions
 import com.zirakusa.filem.ui.FilemApp
 import com.zirakusa.filem.ui.FilesState
 import com.zirakusa.filem.ui.Screen
+import com.zirakusa.filem.ui.screens.DropNeeded
 import com.zirakusa.filem.ui.screens.OpenWithDialog
 import com.zirakusa.filem.ui.screens.PermissionScreen
 import com.zirakusa.filem.ui.theme.FilemTheme
@@ -66,6 +68,8 @@ open class MainActivity : ComponentActivity(), Actions {
     private var pendingApk: FileItem? = null
     /** «Abrir con…» on screen: the file, its type and the apps that can open it. */
     private var opening by mutableStateOf<Triple<FileItem, String, List<Opener>>?>(null)
+    /** «Enviar a otro teléfono» without Stone Drop: what is wrong. */
+    private var dropNeeded by mutableStateOf<Nearby.Drop?>(null)
     private val root: File get() = Environment.getExternalStorageDirectory()
     /** Android 8–10: the classic storage permissions. */
     private val legacy = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
@@ -102,6 +106,12 @@ open class MainActivity : ComponentActivity(), Actions {
                         opening = null
                         try { startActivity(view(item, type).setClassName(app.packageName, app.activity)) } catch (_: Exception) { chooser(item, type) }
                     }, onOthers = { opening = null; chooser(item, type) }, onDismiss = { opening = null })
+                }
+                dropNeeded?.let { why ->
+                    DropNeeded(why == Nearby.Drop.FOREIGN, onDismiss = { dropNeeded = null }, onStore = {
+                        dropNeeded = null
+                        if (!Nearby.openStore(this)) Toast.makeText(this, R.string.nearby_no_store, Toast.LENGTH_LONG).show()
+                    })
                 }
             }
         }
@@ -247,6 +257,27 @@ open class MainActivity : ComponentActivity(), Actions {
             else Intent(Intent.ACTION_SEND_MULTIPLE).putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris).setType("*/*")
         intent.clipData = ClipData.newRawUri("", uris[0]).apply { uris.drop(1).forEach { addItem(ClipData.Item(it)) } }
         startActivity(Intent.createChooser(intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), null))
+    }
+
+    override val canSend get() = pickType == null
+
+    /** Files and whole folders to another phone: the list is made off the main thread, then Stone Drop opens with it. */
+    override fun send(paths: List<String>) {
+        val drop = Nearby.drop(this)
+        if (drop != Nearby.Drop.READY) { dropNeeded = drop; return }
+        state.work { progress ->
+            try {
+                val chosen = NearbyList.write(FileStore(root), paths, Nearby.list(this), progress) { Nearby.uri(this, it) }
+                progress.check()
+                runOnUiThread { hand(chosen) }
+            } catch (e: Exception) { Nearby.problem(e)?.let { runOnUiThread { state.message = getString(it) } } }
+        }
+    }
+
+    private fun hand(chosen: List<File>) {
+        if (!lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) return // the person left: nothing opens on its own
+        try { startActivity(Nearby.intent(this, chosen)) }
+        catch (_: RuntimeException) { state.message = getString(R.string.nearby_failed) } // gone meanwhile, or too much for an Intent
     }
 
     /** «Modo MCP» in Ajustes: it is turned on, allowed on the phone and given tokens in Arka, so this opens Arka. */
