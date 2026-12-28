@@ -116,6 +116,7 @@
     <string name="empty_category_text">Cuando guardes o descargues archivos de este tipo, aparecerán aquí.</string>
     <string name="empty_favorites">Aún no tienes favoritos</string>
     <string name="empty_favorites_text">Toca ⋮ en un archivo o carpeta y elige «%1$s» para tenerlo siempre a mano aquí.</string>
+    <string name="search_similar">Nada se llama «%1$s». Esto se parece:</string>
     <string name="search_none">No hay archivos con estos filtros</string>
     <string name="search_no_match">Nada coincide con «%1$s»</string>
     <string name="search_none_text">Prueba con otra palabra, o con otro tipo o fecha.</string>

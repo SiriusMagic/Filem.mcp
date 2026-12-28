@@ -1,3 +1,13 @@
+# Filem 1.1.1: buscar aunque te equivoques en una letra
+
+> **No probado en un teléfono real.**
+
+- **Si nada se llama como escribiste, Filem enseña lo que se parece:** «fatcura» encuentra «Factura». Perdona una letra de más, de
+  menos, cambiada o dos al revés, en palabras de cuatro letras o más y sin números. Lo avisa: «Nada se llama… Esto se parece».
+  Cuando hay resultados exactos, todo sigue igual.
+- Herramienta `files_search`: hace lo mismo y lo dice con `approximate: true`.
+- El filtro de fecha ya no se queda corto cuando hay más de 500 archivos con ese nombre.
+
 # Filem 1.1.0: motor en Rust, y también 7z y TAR
 
 > **No probado en un teléfono real.** Los tiempos de abajo son de un ordenador, con archivos inventados; un teléfono irá más lento.

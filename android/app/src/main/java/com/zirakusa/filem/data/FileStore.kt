@@ -85,7 +85,7 @@ class FileStore(val root: File, private val guarded: Boolean = false, private va
      * modified at [sinceMs] or later.
      */
     fun search(query: String, category: Category? = null, under: String = "", limit: Int = 200, sinceMs: Long = 0,
-        maxVisited: Int = MAX_VISITED): List<FileItem> {
+        maxVisited: Int = MAX_VISITED, near: Boolean = false): List<FileItem> {
         val base = file(under)
         if (!base.isDirectory) throw if (base.exists()) FileFailure("NOT_A_FOLDER", "«$under» is a file.") else notFound(under)
         val at = relative(base)
@@ -93,7 +93,13 @@ class FileStore(val root: File, private val guarded: Boolean = false, private va
             when { at.isEmpty() || FileRules.isInside(p, at) -> relative(file(p)); FileRules.isInside(at, p) -> at; else -> null }
         }.let(FileRules::outermost)
         return Motor.search(place(), starts, query, category?.takeIf { !it.isPlace }?.let(FileRules::extensions), since = sinceMs.takeIf { it > 0 } ?: Long.MIN_VALUE,
-            limit = limit, maxVisited = maxVisited)
+            limit = limit, maxVisited = maxVisited, near = near)
+    }
+
+    /** What [search] finds or, when that is nothing, names that differ from the query in one mistake a word (true). */
+    fun find(query: String, category: Category? = null, under: String = "", limit: Int = 200, sinceMs: Long = 0): Pair<List<FileItem>, Boolean> {
+        search(query, category, under, limit, sinceMs).let { if (it.isNotEmpty() || query.isBlank()) return it to false }
+        return search(query, category, under, limit, sinceMs, near = true).let { it to it.isNotEmpty() }
     }
 
     /** Newest files anywhere (for «Reciente»), optionally only since [sinceMs]. */

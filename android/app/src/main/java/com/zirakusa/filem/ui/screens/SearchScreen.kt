@@ -72,6 +72,8 @@ private val dates = listOf(0L to R.string.any_date, 1L to R.string.today, 7L to 
         if (query.isEmpty() && state.history.isNotEmpty()) History(state.history, { query = it }, state::clearHistory)
         if (query.isEmpty()) Text(stringResource(R.string.recently_modified), Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
             color = FilemColors.Text, fontSize = 17.sp)
+        else if (state.similar) Text(stringResource(R.string.search_similar, query.trim()), Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+            color = FilemColors.Muted, fontSize = 15.sp)
         Listing(state, recording, Modifier.weight(1f), onRetry = { tries++ }, empty = {
             FamiliaEmptyState(Icons.Outlined.SearchOff,
                 if (query.isBlank()) stringResource(R.string.search_none) else stringResource(R.string.search_no_match, query.trim()),

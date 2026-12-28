@@ -17,7 +17,7 @@ Administrador de archivos para Android con servidor MCP, de la familia de Stone,
   basura en memoria. Kotlin hace las pantallas y los permisos.
 - **Almacenamiento y «Liberar espacio»:** qué ocupa cada tipo y listas de archivos grandes, antiguos y duplicados (por
   contenido, SHA-256). Lo que marques va a la Papelera; en duplicados siempre queda una copia.
-- **Buscar:** por nombre, sin importar acentos, con filtros de tipo, fecha y orden, campo abajo e historial (20). Atajo
+- **Buscar:** por nombre, sin importar acentos y perdonando una falta si no hay nada igual, con filtros de tipo, fecha y orden, campo abajo e historial (20). Atajo
   «Buscar archivos» en el icono. «Recibido» se filtra por WhatsApp, Telegram, Bluetooth o Descargas.
 - **Abrir:** «Abrir con…» ofrece primero nuestras apps según el tipo (Stone Video, Stone, Luma, Notas); los APK muestran
   su icono y se instalan al tocarlos.

@@ -77,7 +77,7 @@ pub extern "system" fn Java_com_zirakusa_filem_data_Motor_busca(mut env: JNIEnv,
     con_ext: jboolean, bytes: jlong, desde: jlong, hasta: jlong, orden: jint, cuantos: jint, tope: jint, progreso: JObject) -> jbyteArray {
     let (s, b) = (sitio(&env, &raiz, modo), textos(&env, &bajo));
     let f = Filtro { palabras: texto(&env, &palabras), extensiones: (con_ext != 0).then(|| exts(&texto(&env, &extensiones))), bytes: bytes.max(0) as u64, desde, hasta,
-        orden: match orden { 0 => Orden::Nuevos, 1 => Orden::Viejos, _ => Orden::Grandes }, cuantos: cuantos.max(0) as usize, tope: tope.max(0) as usize };
+        orden: match orden { 0 => Orden::Nuevos, 1 => Orden::Viejos, _ => Orden::Grandes }, cuantos: cuantos.max(0) as usize, tope: tope.max(0) as usize, parecidos: modo & 4 != 0 };
     trabaja(&mut env, &progreso, move |m| Ok(fichas(&busca(&s, &b, &f, m)?)))
 }
 

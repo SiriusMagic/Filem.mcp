@@ -42,7 +42,8 @@ object FileTools {
         Tool("files_list", "List a folder: folders first, then files. sort: name, date, size or type; descending true/false.", false,
             schema(PATH, "sort" to str("name, date, size or type (default name)."),
                 "descending" to JSONObject().put("type", "boolean").put("description", "Reverse the order."), LIMIT, OFFSET)),
-        Tool("files_search", "Find files whose name has every word of the query (no case, no accents), newest first. " +
+        Tool("files_search", "Find files whose name has every word of the query (no case, no accents), newest first. When nothing has them, " +
+            "names one typing mistake away, with approximate: true. " +
             "Optional category and folder to search under; with category «received», «source» keeps only whatsapp, telegram, " +
             "bluetooth or downloads.", false,
             schema("query" to str("Words of the name; may be empty when a category is given."), CATEGORY,
@@ -97,8 +98,9 @@ object FileTools {
                     if (category != Category.RECEIVED || it !in FileRules.RECEIVED_SOURCES)
                         throw FileFailure("BAD_ARGUMENT", "«source» goes with category received: " + FileRules.RECEIVED_SOURCES.joinToString() + ".")
                 }
-                val found = store.search(query, category, text(args, "under", PATH_MAX).orEmpty(), if (source == null) limit else 2000)
+                val (found, near) = store.find(query, category, text(args, "under", PATH_MAX).orEmpty(), if (source == null) limit else 2000)
                 JSONObject().put("files", JSONArray(found.filter { source == null || FileRules.receivedSource(it.path) == source }.take(limit).map(::json)))
+                    .apply { if (near) put("approximate", true) }
             }
             "files_info" -> json(store.info(text(args, "path", PATH_MAX, required = true)!!))
             "files_recent" -> JSONObject().put("files", JSONArray(store.recent(limit(args)).map(::json)))

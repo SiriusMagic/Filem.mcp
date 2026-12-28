@@ -105,7 +105,7 @@ fn tar_con(f: &Path, nombre: &str, tipo: u8, datos: &[u8]) {
     for (n, b) in [("Fotos/Canción.jpg", 100), (".oculta/x.jpg", 5), (".filem/trash/1", 5), ("Android/data/app/x.jpg", 5), ("Docs/a.ts", 7), ("Docs/b.txt", 9)] { pon(&t.p(n), &vec![1; b]) }
     std::os::unix::fs::symlink(t.p("Docs"), t.p("enlace")).unwrap();
     let s = Sitio { raiz: t.0.clone(), ocultos: false, vigilado: true };
-    let f = |p: &str| Filtro { palabras: p.into(), extensiones: None, bytes: 0, desde: 0, hasta: i64::MAX, orden: Orden::Grandes, cuantos: 99, tope: 200_000 };
+    let f = |p: &str| Filtro { palabras: p.into(), extensiones: None, bytes: 0, desde: 0, hasta: i64::MAX, orden: Orden::Grandes, cuantos: 99, tope: 200_000, parecidos: false };
     let v = |p: &str| busca(&s, &["".into()], &f(p), &Marcha::default()).unwrap().into_iter().map(|x| x.ruta).collect::<Vec<_>>();
     assert_eq!(v("cancion"), ["Fotos/Canción.jpg"]); assert_eq!(v(""), ["Fotos/Canción.jpg", "Docs/b.txt", "Docs/a.ts"]);
     assert_eq!(s.lista("").len(), 3); assert!(s.lista("Android").is_empty()); assert_eq!(s.lista("").iter().find(|x| x.ruta == "Android").unwrap().dentro, 0);
@@ -115,6 +115,19 @@ fn tar_con(f: &Path, nombre: &str, tipo: u8, datos: &[u8]) {
     let mut b = ruido(300_000, 5); pon(&t.p("r/1"), &b); pon(&t.p("r/2"), &b); b[299_999] ^= 1; pon(&t.p("r/3"), &b);
     let m = Marcha::default(); let r = repetidos(&s, 10, 200_000, &m).unwrap();
     assert_eq!(r.len(), 1); assert_eq!(r[0].fichas.iter().map(|f| &f.ruta[..]).collect::<std::collections::HashSet<_>>(), ["r/1", "r/2"].into()); assert_eq!(m.cosas.load(Relaxed), m.de_cosas.load(Relaxed));
+}
+
+#[test] fn buscar_perdonando_una_falta() {
+    let t = Tmp::new("faltas");
+    for n in ["Factura luz enero.pdf", "Año/Canción final.mp3", "IMG_20261224.jpg", "Contrato_casa.docx", "a.b"] { pon(&t.p(n), b"x") }
+    let s = Sitio { raiz: t.0.clone(), ocultos: false, vigilado: false };
+    let v = |p: &str, parecidos: bool| busca(&s, &["".into()], &Filtro { palabras: p.into(), extensiones: None, bytes: 0, desde: 0, hasta: i64::MAX, orden: Orden::Nuevos, cuantos: 99, tope: 999, parecidos }, &Marcha::default()).unwrap().into_iter().map(|x| x.ruta).collect::<Vec<_>>();
+    let factura = ["Factura luz enero.pdf"];
+    for p in ["fatcura", "factra", "facttura", "gactura", "facturas", "FACTÜRA", "enro factura", "fact"] { assert_eq!(v(p, true), factura, "{p}") }
+    for p in ["fatcura", "factra", "facttura", "gactura", "facturas"] { assert!(v(p, false).is_empty(), "{p}") }
+    assert_eq!(v("cansion", true), ["Año/Canción final.mp3"]); assert_eq!(v("contrto csaa", true), ["Contrato_casa.docx"]);
+    // Dos faltas, palabras cortas y números, no: casi todo se parecería.
+    for p in ["fatcrua", "lus", "20261225", "facturaxy", "xyzw", "q"] { assert!(v(p, true).is_empty(), "{p}") }
 }
 
 /// Archivos buenos con golpes al azar: nunca se cuelga, ni sale de la carpeta, ni pide memoria sin medida.

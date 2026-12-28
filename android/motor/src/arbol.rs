@@ -86,7 +86,23 @@ fn extension(nombre: &str) -> Option<String> { nombre.rsplit_once('.').map(|(_, 
 #[derive(Clone, Copy, PartialEq)]
 pub enum Orden { Nuevos, Viejos, Grandes }
 
-pub struct Filtro { pub palabras: String, pub extensiones: Option<HashSet<String>>, pub bytes: u64, pub desde: i64, pub hasta: i64, pub orden: Orden, pub cuantos: usize, pub tope: usize }
+pub struct Filtro { pub palabras: String, pub extensiones: Option<HashSet<String>>, pub bytes: u64, pub desde: i64, pub hasta: i64, pub orden: Orden, pub cuantos: usize, pub tope: usize,
+    /// Perdonar una falta en cada palabra larga («fatcura» encuentra «Factura»).
+    pub parecidos: bool }
+
+/// Si alguna palabra de [n] empieza por [p] con una letra de más, de menos, cambiada o dos seguidas al revés. Solo para
+/// palabras de cuatro letras o más y sin cifras: en las cortas, los números y las fechas casi todo se parece.
+fn parecida(n: &str, p: &str) -> bool {
+    let p: Vec<char> = p.chars().collect();
+    if p.len() < 4 || !p.iter().all(|c| c.is_alphabetic()) { return false }
+    n.split(|c: char| !c.is_alphanumeric()).any(|w| {
+        let w: Vec<char> = w.chars().collect();
+        let i = p.iter().zip(&w).take_while(|(a, b)| a == b).count();
+        let sigue = |de_w: usize, de_p: usize| de_w <= w.len() && w[de_w..].starts_with(&p[de_p.min(p.len())..]);
+        i == p.len() || (i < w.len() && (sigue(i + 1, i + 1) || sigue(i + 1, i))) || sigue(i, i + 1)
+            || (i + 1 < p.len() && i + 1 < w.len() && p[i] == w[i + 1] && p[i + 1] == w[i] && sigue(i + 2, i + 2))
+    })
+}
 
 pub fn busca(s: &Sitio, bajo: &[String], f: &Filtro, marcha: &Marcha) -> Result<Vec<Ficha>, Fallo> {
     let plegado = pliega(&f.palabras);
@@ -96,7 +112,7 @@ pub fn busca(s: &Sitio, bajo: &[String], f: &Filtro, marcha: &Marcha) -> Result<
     for b in bajo {
         salen.extend(s.recorre(b, &vistos, f.tope, marcha, &|ruta, h| {
             if let Some(e) = &f.extensiones { if !extension(&h.nombre).is_some_and(|x| e.contains(&x)) { return None } }
-            if !palabras.is_empty() { let n = pliega(&h.nombre); if !palabras.iter().all(|p| n.contains(p)) { return None } }
+            if !palabras.is_empty() { let n = pliega(&h.nombre); if !palabras.iter().all(|p| n.contains(p) || (f.parecidos && parecida(&n, p))) { return None } }
             let m = h.entrada.metadata().ok()?;
             let ms = m.modified().map(hora::ms).unwrap_or(0);
             (m.is_file() && m.len() >= f.bytes && ms >= f.desde && ms <= f.hasta).then(|| Ficha { ruta: ruta.into(), carpeta: false, bytes: m.len(), ms, dentro: 0 })

@@ -70,6 +70,11 @@ class FileStoreTest {
         file("DCIM/Cancion final.jpg"); file("Download/informe final.pdf", "12345"); file("Android/data/x.jpg")
         assertEquals(listOf("DCIM/Cancion final.jpg"), store.search("FINAL cancion").map { it.path })
         assertEquals(listOf("Download/informe final.pdf"), store.search("", Category.DOCUMENTS).map { it.path })
+        // As typed first; only when there is nothing, what is one mistake away.
+        assertEquals(listOf("Download/informe final.pdf") to false, store.find("informe").let { (f, near) -> f.map { it.path } to near })
+        assertEquals(listOf("Download/informe final.pdf") to true, store.find("infrome").let { (f, near) -> f.map { it.path } to near })
+        assertEquals(emptyList<com.zirakusa.filem.data.FileItem>() to false, store.find("contrato")); assertEquals(emptyList<com.zirakusa.filem.data.FileItem>() to false, store.find("infrome", Category.IMAGES))
+        assertEquals(emptyList<com.zirakusa.filem.data.FileItem>() to false, store.find("infrome", under = "DCIM")); assertTrue(store.search("infrome").isEmpty())
         val cats = store.categories()
         assertEquals(1, cats.getValue(Category.IMAGES).second) // Android/ is skipped
         assertEquals(5L to 1, cats.getValue(Category.DOWNLOADS))

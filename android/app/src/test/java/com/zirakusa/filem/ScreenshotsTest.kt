@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
@@ -164,6 +165,10 @@ class ScreenshotsTest {
         compose.onNodeWithText("Buscar historial").assertExists()
         compose.onNodeWithText("README.md").assertExists()
         compose.onRoot().captureRoboImage("build/screenshots/filem-search.png")
+        compose.onNodeWithTag("search_field").performTextInput("ftoos")
+        compose.onNodeWithText("Nada se llama «ftoos». Esto se parece:").assertExists()
+        compose.onRoot().captureRoboImage("build/screenshots/filem-search-similar.png")
+        compose.onNodeWithTag("search_field").performTextClearance()
         compose.onNodeWithText("fotos").performClick()
         compose.onNodeWithText("fotos-viaje.zip").performClick()
         assertEquals(listOf("fotos", "Stone", "informe"), state.history)

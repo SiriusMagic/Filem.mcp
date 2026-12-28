@@ -56,6 +56,8 @@ class FilesState(val store: FileStore, private val prefs: Prefs?, private val sc
     private val io: CoroutineDispatcher = Dispatchers.IO, private val now: () -> Long = System::currentTimeMillis) {
     private val stack = ArrayDeque<Screen>()
     var screen by mutableStateOf<Screen>(Screen.Navigator); private set
+    /** «Buscar» found nothing with the words as typed, and these are alike. */
+    var similar by mutableStateOf(false); private set
     var items by mutableStateOf(emptyList<FileItem>()); private set
     var loading by mutableStateOf(false); private set
     var grid by mutableStateOf(prefs?.grid ?: false); private set
@@ -154,7 +156,8 @@ class FilesState(val store: FileStore, private val prefs: Prefs?, private val sc
     }
 
     fun search(query: String, category: Category?, sinceMs: Long, newestFirst: Boolean) = run(reload = false) {
-        val found = store.search(query, category, limit = 500).filter { it.modified >= sinceMs }
+        val (found, near) = store.find(query, category, limit = 500, sinceMs = sinceMs)
+        similar = near
         items = if (newestFirst) found else found.reversed()
     }
 

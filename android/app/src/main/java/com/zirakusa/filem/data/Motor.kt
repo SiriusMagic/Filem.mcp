@@ -30,10 +30,10 @@ internal object Motor {
 
     fun list(at: Place, dir: String): List<FileItem> = items(ok(lista(at.root, at.mode, dir.utf8())))
 
-    /** Files under [under]; [extensions] null: any. */
+    /** Files under [under]; [extensions] null: any. [near] forgives one mistake in each long word. */
     fun search(at: Place, under: List<String>, words: String = "", extensions: Set<String>? = null, minBytes: Long = 0, since: Long = 0,
-        until: Long = Long.MAX_VALUE, order: Order = Order.NEWEST, limit: Int, maxVisited: Int, progress: Progress? = null): List<FileItem> =
-        if (under.isEmpty()) emptyList() else items(ok(busca(at.root, at.mode, under.joined(), words.utf8(), extensions.orEmpty().joinToString(" ").utf8(),
+        until: Long = Long.MAX_VALUE, order: Order = Order.NEWEST, limit: Int, maxVisited: Int, progress: Progress? = null, near: Boolean = false): List<FileItem> =
+        if (under.isEmpty()) emptyList() else items(ok(busca(at.root, at.mode or (if (near) 4 else 0), under.joined(), words.utf8(), extensions.orEmpty().joinToString(" ").utf8(),
             extensions != null, minBytes, since, until, order.ordinal, limit, maxVisited, progress)))
 
     /** Bytes and files of each group of extensions and, last, of everything. */
