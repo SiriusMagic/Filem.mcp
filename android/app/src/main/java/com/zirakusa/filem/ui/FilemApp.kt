@@ -28,7 +28,7 @@ import com.zirakusa.filem.ui.theme.FilemColors
                     is Screen.Browse -> BrowserScreen(state, actions)
                     is Screen.CategoryList -> BrowserScreen(state, actions, stringResource(categoryNames.getValue(s.category)))
                     Screen.Starred -> BrowserScreen(state, actions, stringResource(R.string.favorites))
-                    Screen.Search -> SearchScreen(state, actions)
+                    is Screen.Search -> SearchScreen(state, actions, s.under)
                     Screen.Trash -> TrashScreen(state)
                     Screen.Settings -> SettingsScreen(state, actions::openArka)
                     Screen.Storage -> StorageScreen(state)
@@ -37,7 +37,7 @@ import com.zirakusa.filem.ui.theme.FilemColors
                 }
             }
             val s = state.screen
-            if (s == Screen.Navigator || s == Screen.Recent) TabBar(s, state::tab) { state.go(Screen.Search) }
+            if (s == Screen.Navigator || s == Screen.Recent) TabBar(s, state::tab) { state.go(Screen.Search()) }
         }
         AskDialog(state)
         state.job?.let { JobDialog(it, state::cancelJob) }

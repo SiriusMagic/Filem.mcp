@@ -1,3 +1,13 @@
+# Filem 1.2.1: buscar dentro de la carpeta
+
+> **No probado en un teléfono real.**
+
+- **Lupa en cada carpeta,** arriba. Busca solo dentro de esa carpeta y sus subcarpetas; el campo lo dice («Buscar en «Fotos»»).
+- Con un toque cambias entre «Solo en «Fotos»» y «Todo el teléfono», sin salir ni volver a escribir. Si ahí no hay nada, también lo ofrece.
+- Desde el inicio o el atajo del icono se sigue buscando en todo el teléfono. Al volver, regresas a la carpeta donde estabas.
+- **Arka:** la herramienta `files_search` ya aceptaba una carpeta (`under`). Desde Arka 2.3.10 basta con decir «busca el archivo factura en
+  descargas».
+
 # Filem 1.2.0: enviar a otro teléfono
 
 > **No probado en un teléfono real.**

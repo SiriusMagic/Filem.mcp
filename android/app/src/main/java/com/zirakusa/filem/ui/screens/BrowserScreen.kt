@@ -39,6 +39,9 @@ import com.zirakusa.familia.ui.FamiliaEmptyState
         Column(Modifier.fillMaxSize()) {
             if (state.selection.isNotEmpty()) SelectionBar(state, actions, { compressing = true }) { trashing = true }
             else TopBar(title ?: path?.substringAfterLast('/')?.ifEmpty { storage } ?: storage, { state.back() }, stringResource(R.string.back)) {
+                if (path != null) IconButton({ state.go(Screen.Search(path)) }) {
+                    Icon(Icons.Outlined.Search, stringResource(if (path.isEmpty()) R.string.search else R.string.search_here), tint = FilemColors.Text)
+                }
                 IconButton(state::toggleGrid) {
                     Icon(if (state.grid) Icons.AutoMirrored.Outlined.ViewList else Icons.Outlined.GridView,
                         stringResource(if (state.grid) R.string.view_list else R.string.view_grid), tint = FilemColors.Text)

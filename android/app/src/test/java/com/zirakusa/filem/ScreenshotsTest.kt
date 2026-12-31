@@ -189,6 +189,27 @@ class ScreenshotsTest {
         compose.onNodeWithText("Archivos locales").assertExists()
     }
 
+    /** The magnifier of a folder looks only inside it, and says so; one tap widens it to the whole phone. */
+    @Test fun searchInsideAFolder() {
+        val state = state()
+        state.go(Screen.Browse("Documents"))
+        compose.setContent { FilemTheme { FilemApp(state, actions) {} } }
+        compose.onRoot().captureRoboImage("build/screenshots/filem-folder.png")
+        compose.onNodeWithContentDescription("Buscar en esta carpeta").performClick()
+        compose.onNodeWithText("Buscar en «Documents»").assertExists()
+        compose.onNodeWithText("README.md").assertExists()
+        compose.onNodeWithText("fotos-viaje.zip").assertDoesNotExist()
+        compose.onRoot().captureRoboImage("build/screenshots/filem-search-folder.png")
+        compose.onNodeWithTag("search_field").performTextInput("viaje")
+        compose.onNodeWithText("fotos-viaje.zip").assertDoesNotExist()
+        compose.onNodeWithText("Buscar en todo el teléfono").performClick()
+        compose.onNodeWithText("fotos-viaje.zip").assertExists()
+        // And back to the folder with the first chip.
+        compose.onNodeWithText("Todo el teléfono").performClick()
+        compose.onNodeWithText("Solo en «Documents»").performClick()
+        compose.onNodeWithText("fotos-viaje.zip").assertDoesNotExist()
+    }
+
     @Test fun searchWithHistory() {
         val state = state()
         state.rememberSearch("informe"); state.rememberSearch("fotos"); state.rememberSearch("Stone")

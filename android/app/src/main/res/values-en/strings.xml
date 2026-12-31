@@ -25,6 +25,11 @@
     <string name="expand">Show</string>
     <string name="collapse">Hide</string>
     <string name="show_in_folder">Show in folder</string>
+    <string name="search_here">Search this folder</string>
+    <string name="search_in">Search in “%1$s”</string>
+    <string name="search_everywhere">Search the whole phone</string>
+    <string name="search_only">Only in “%1$s”</string>
+    <string name="search_whole">Whole phone</string>
     <string name="search_history">Search history</string>
     <string name="clear_history">Clear history</string>
     <string name="clear">Clear</string>

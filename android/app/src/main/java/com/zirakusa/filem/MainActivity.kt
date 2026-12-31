@@ -86,7 +86,7 @@ open class MainActivity : ComponentActivity(), Actions {
         val store = FileStore(root)
         prefs = Prefs(this)
         state = FilesState(store, prefs, lifecycleScope)
-        if (intent?.action == ACTION_SEARCH) state.go(Screen.Search)
+        if (intent?.action == ACTION_SEARCH) state.go(Screen.Search())
         McpMode.onChanged = { state.refresh() }
         // Listens for the whole life of the screen, but only reads files when it is visible (see schedule).
         contentResolver.registerContentObserver(MediaStore.Files.getContentUri("external"), true, watcher)
@@ -150,7 +150,7 @@ open class MainActivity : ComponentActivity(), Actions {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (pickType == null) asked(intent)
-        if (intent.action == ACTION_SEARCH && state.screen != Screen.Search) state.go(Screen.Search)
+        if (intent.action == ACTION_SEARCH && state.screen != Screen.Search()) state.go(Screen.Search())
     }
 
     override fun onDestroy() { contentResolver.unregisterContentObserver(watcher); super.onDestroy() }

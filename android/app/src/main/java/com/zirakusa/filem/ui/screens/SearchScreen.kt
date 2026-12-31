@@ -41,9 +41,12 @@ private val dates = listOf(0L to R.string.any_date, 1L to R.string.today, 7L to 
 
 /**
  * «Buscar»: chips for type, date and order on top, «Buscar historial» and the results, and the field at the bottom
- * (next to the thumb) with the back button. With nothing typed it shows the newest files.
+ * (next to the thumb) with the back button. With nothing typed it shows the newest files. Opened from a folder
+ * ([under]) it looks only inside it, and its subfolders, until the person asks for the whole phone.
  */
-@Composable fun SearchScreen(state: FilesState, actions: Actions) {
+@Composable fun SearchScreen(state: FilesState, actions: Actions, under: String = "") {
+    var place by remember(under) { mutableStateOf(under) }
+    val name = under.substringAfterLast('/')
     var query by remember { mutableStateOf("") }
     var category by remember { mutableStateOf<Category?>(null) }
     var days by remember { mutableLongStateOf(0L) }
@@ -55,13 +58,15 @@ private val dates = listOf(0L to R.string.any_date, 1L to R.string.today, 7L to 
     val recording = remember(actions) { object : Actions by actions {
         override fun open(item: FileItem) { state.rememberSearch(current); actions.open(item) }
     } }
-    LaunchedEffect(query, category, days, newest, tries) {
+    LaunchedEffect(query, category, days, newest, tries, place) {
         val since = if (days == 0L) 0L else System.currentTimeMillis() - days * 86_400_000L
-        state.search(query, category, since, newest)
+        state.search(query, category, since, newest, place)
     }
     Column(Modifier.fillMaxSize().background(FilemColors.Background).statusBarsPadding()) {
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (under.isNotEmpty()) Choice(stringResource(if (place.isEmpty()) R.string.search_whole else R.string.search_only, name),
+                listOf(under to stringResource(R.string.search_only, name), "" to stringResource(R.string.search_whole))) { place = it }
             Choice(category?.let { stringResource(categoryNames.getValue(it)) } ?: stringResource(R.string.all_types),
                 listOf<Pair<Category?, String>>(null to stringResource(R.string.all_types)) +
                     Category.entries.filter { !it.isPlace }.map { it to stringResource(categoryNames.getValue(it)) }) { category = it }
@@ -78,15 +83,19 @@ private val dates = listOf(0L to R.string.any_date, 1L to R.string.today, 7L to 
             FamiliaEmptyState(Icons.Outlined.SearchOff,
                 if (query.isBlank()) stringResource(R.string.search_none) else stringResource(R.string.search_no_match, query.trim()),
                 stringResource(R.string.search_none_text),
-                actionLabel = stringResource(R.string.search_clear_filters).takeIf { category != null || days != 0L },
-                onAction = { category = null; days = 0L })
+                actionLabel = when {
+                    category != null || days != 0L -> stringResource(R.string.search_clear_filters)
+                    place.isNotEmpty() -> stringResource(R.string.search_everywhere)
+                    else -> null
+                }, onAction = { if (category != null || days != 0L) { category = null; days = 0L } else place = "" })
         })
         Row(Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             RoundButton(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back), size = 56) { state.back() }
             TextField(query, { query = it }, Modifier.weight(1f).height(56.dp).focusRequester(focus).testTag("search_field"),
                 singleLine = true, shape = CircleShape,
-                placeholder = { Text(stringResource(R.string.search_hint), fontSize = 17.sp) },
+                placeholder = { Text(if (place.isEmpty()) stringResource(R.string.search_hint) else stringResource(R.string.search_in, name),
+                    fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 leadingIcon = { Icon(Icons.Outlined.Search, null, tint = FilemColors.Muted) },
                 trailingIcon = { if (query.isNotEmpty()) IconButton({ query = "" }) { Icon(Icons.Outlined.Close, stringResource(R.string.clear)) } },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),

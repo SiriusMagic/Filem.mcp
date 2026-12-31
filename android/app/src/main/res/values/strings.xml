@@ -25,6 +25,11 @@
     <string name="expand">Mostrar</string>
     <string name="collapse">Ocultar</string>
     <string name="show_in_folder">Mostrar en la carpeta</string>
+    <string name="search_here">Buscar en esta carpeta</string>
+    <string name="search_in">Buscar en «%1$s»</string>
+    <string name="search_everywhere">Buscar en todo el teléfono</string>
+    <string name="search_only">Solo en «%1$s»</string>
+    <string name="search_whole">Todo el teléfono</string>
     <string name="search_history">Buscar historial</string>
     <string name="clear_history">Borrar historial</string>
     <string name="clear">Borrar</string>

@@ -35,7 +35,8 @@ sealed interface Screen {
     data class Browse(val path: String) : Screen
     data class CategoryList(val category: Category) : Screen
     data object Starred : Screen
-    data object Search : Screen
+    /** «Buscar»: everywhere, or only inside the folder [under] when it was opened from one. */
+    data class Search(val under: String = "") : Screen
     data object Trash : Screen
     data object Settings : Screen
     /** «Almacenamiento»: what takes the space and the «Liberar espacio» lists. */
@@ -140,7 +141,7 @@ class FilesState(val store: FileStore, private val prefs: Prefs?, private val sc
             is Screen.CategoryList -> items = store.search("", s.category, limit = 500)
             Screen.Starred -> items = FileRules.sorted(starred.mapNotNull { runCatching { store.info(it) }.getOrNull() }, sort)
             Screen.Trash, Screen.Settings -> trash = store.trashed()
-            Screen.Search -> Unit
+            is Screen.Search -> Unit
             Screen.Storage -> {
                 space = store.space(); trash = store.trashed(); breakdown = store.categories()
                 val large = cleanup.large(CleanupRules.mb(largeMb), Int.MAX_VALUE); val old = cleanup.old(oldDays, Int.MAX_VALUE)
@@ -155,8 +156,8 @@ class FilesState(val store: FileStore, private val prefs: Prefs?, private val sc
         }
     }
 
-    fun search(query: String, category: Category?, sinceMs: Long, newestFirst: Boolean) = run(reload = false) {
-        val (found, near) = store.find(query, category, limit = 500, sinceMs = sinceMs)
+    fun search(query: String, category: Category?, sinceMs: Long, newestFirst: Boolean, under: String = "") = run(reload = false) {
+        val (found, near) = store.find(query, category, under, limit = 500, sinceMs = sinceMs)
         similar = near
         items = if (newestFirst) found else found.reversed()
     }

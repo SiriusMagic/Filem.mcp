@@ -74,12 +74,24 @@ class FilesStateTest {
         state.refresh()
         assertTrue(state.space.second > 0)
         state.tab(Screen.Recent)
-        state.go(Screen.Search)
+        state.go(Screen.Search())
         assertTrue(state.back()); assertEquals(Screen.Recent, state.screen)
         assertTrue(state.back()); assertEquals(Screen.Navigator, state.screen) // back from «Reciente» goes to «Navegador»
         assertFalse(state.back())
         state.go(Screen.Browse("")); state.tab(Screen.Recent); state.tab(Screen.Navigator)
         assertFalse(state.back())
+    }
+
+    @Test fun searchFromAFolderStaysInsideIt() {
+        File(root, "Download/Fotos/Viaje").mkdirs(); File(root, "Documents").mkdirs()
+        File(root, "Download/Fotos/factura.jpg").writeText("1"); File(root, "Download/Fotos/Viaje/factura-hotel.pdf").writeText("2")
+        File(root, "Download/factura.pdf").writeText("3"); File(root, "Documents/factura.txt").writeText("4")
+        state.go(Screen.Browse("Download/Fotos")); state.go(Screen.Search("Download/Fotos"))
+        state.search("factura", null, 0, true, "Download/Fotos")
+        assertEquals(setOf("Download/Fotos/factura.jpg", "Download/Fotos/Viaje/factura-hotel.pdf"), state.items.map { it.path }.toSet())
+        state.search("factura", null, 0, true)
+        assertEquals(4, state.items.size)
+        assertTrue(state.back()); assertEquals("vuelve a la carpeta", Screen.Browse("Download/Fotos"), state.screen)
     }
 
     @Test fun recentGroupsFilterAndFold() {

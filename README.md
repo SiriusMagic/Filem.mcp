@@ -17,7 +17,7 @@ Administrador de archivos para Android con servidor MCP, de la familia de Stone,
   basura en memoria. Kotlin hace las pantallas y los permisos.
 - **Almacenamiento y «Liberar espacio»:** qué ocupa cada tipo y listas de archivos grandes, antiguos y duplicados (por
   contenido, SHA-256). Lo que marques va a la Papelera; en duplicados siempre queda una copia.
-- **Buscar:** por nombre, sin importar acentos y perdonando una falta si no hay nada igual, con filtros de tipo, fecha y orden, campo abajo e historial (20). Atajo
+- **Buscar:** por nombre, sin importar acentos y perdonando una falta si no hay nada igual, con filtros de tipo, fecha y orden, campo abajo e historial (20). La lupa de una carpeta busca solo dentro de ella. Atajo
   «Buscar archivos» en el icono. «Recibido» se filtra por WhatsApp, Telegram, Bluetooth o Descargas.
 - **Abrir:** «Abrir con…» ofrece primero nuestras apps según el tipo (Stone Video, Stone, Luma, Notas); los APK muestran
   su icono y se instalan al tocarlos.
@@ -31,7 +31,7 @@ Administrador de archivos para Android con servidor MCP, de la familia de Stone,
   carpetas y marcar favoritos. **Renombrar, copiar, mover, comprimir, extraer y todo lo de la papelera solo lo proponen:** lo
   lees completo y lo confirmas dentro de Filem; sin notificaciones, no pasa nada. Los códigos y claves de los textos salen
   tapados. Solo tú enciendes la conexión, por 1, 7 o 30 días. Herramientas `files_*`.
-- **La 1.1.0 y la 1.2.0 aún no se han probado en un teléfono real**, solo con pruebas unitarias y de pantalla.
+- **La 1.1.0, la 1.2.0 y la 1.2.1 aún no se han probado en un teléfono real**, solo con pruebas unitarias y de pantalla.
 - Sin permiso de internet, sin anuncios, sin cuentas ni nube. Licencia Apache 2.0 (`LICENSE`).
 - APK: `android/Filem-<versión>.apk` (en Git LFS).
 
